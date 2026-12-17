@@ -1,0 +1,20 @@
+\section{Limitations}\label{sec:limitations}
+
+This paper builds and measures FSLA's forward pass, prefill and decode, with no backward pass and no trained model. It
+shows a state size and its speed, not trained quality, and whether trained routing keeps apart the tokens the state can
+separate is open. Training at scale, which needs a backward pass, would test it.
+
+In the alternating setting every read gives every written token a positive weight, and it nears a clean read only
+as its dense factors peak (Section~\ref{sec:alternation}). One read can form only $G$ outer products of per-level weightings, summed, so a
+weighting of the slots outside that set is read only approximately (Section~\ref{sec:reach}).
+
+The kernels' u8 factors make every entry of a dense factor under $1/510$ of its maximum an exact zero. The kernels can
+thus give zero weight to a pair that the exact map weights positively (Section~\ref{sec:kernels}).
+
+Every FSLA timing runs on synthetic supports, with the same count of nonzeros at every sparse level. A trained model's
+entmax gives supports that depend on its input, and timing on them would test how the supports' sizes and placement
+move the time.
+
+The state's memory is compared against a bf16 KV cache, and quantized caches are smaller
+\citep{liu2024kivi,hooper2024kvquant}. Quantizing the state is neither built nor measured here. Every time is measured
+on one card, a B200, at $d_v = 64$, so other cards and widths are untested.

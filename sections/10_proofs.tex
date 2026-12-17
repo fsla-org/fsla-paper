@@ -1,0 +1,317 @@
+\section{Proofs}\label{sec:proofs}
+
+\subsection{Lemmas the body points to}\label{sec:proofs-lemmas}
+
+\begin{lemma}\label{app:routed-slot}
+A slot memory whose slots do not mix and whose write, read and retention coefficients are functions of the causal
+prefix that never read the memory is linear attention plus a term from its initial state. If slot $n$ holds
+$M_{t,n}$, updated as $M_{t,n} = a_{t,n} M_{t-1,n} + w_{t,n} v_t$ and read as $y_t = \sum_n r_{t,n} M_{t,n}$, with
+$a_t, w_t, r_t \in \R^N$ functions of the inputs $x_{\le t}$ alone, then
+\[
+  y_t = \sum_n r_{t,n} \Big(\prod_{i \le t} a_{i,n}\Big) M_{0,n} + \sum_{j \le t} \kappa(t, j)\, v_j,
+  \qquad
+  \kappa(t, j) = \sum_n r_{t,n} \Big(\prod_{i=j+1}^{t} a_{i,n}\Big) w_{j,n}.
+\]
+With retention one this is linear attention at $d_k = N$ under $\phi(k_j) = w_j$ and $\phi(q_t) = r_t$, and with a
+diagonal retention it is gated linear attention. The delta rule,
+$M_t = (I - \beta_t k_t k_t^{\top}) M_{t-1} + \beta_t k_t v_t^{\top}$, is outside the form, since its transition
+mixes slots.
+\end{lemma}
+Routed slot memories update their slots in this form \citep{peng2022abc,zhang2024gsa,sse2025,xiao2026ramnet,afzal2026raven},
+and the diagonal case and its change of variables are gated linear attention's \citep{yang2024gla}.
+
+\begin{lemma}\label{app:grouped}
+Let $G$ query heads share one key-value state through product-form features
+$\phi(q^{(g)}_t) = \bigotimes_l q^{(g)}_{t,l}$, each normalized on its own,
+$y^{(g)}_t = \mathrm{num}^{(g)}_t / (\mathrm{den}^{(g)}_t + \varepsilon)$, and mixed by a fixed output projection,
+$o_t = \sum_g O_g y^{(g)}_t$, as in grouped-query and multi-query attention \citep{ainslie2023gqa,shazeer2019mqa}. If a question targets items $x_1, \dots, x_G$ and head
+$g$'s support meets the key support of $x_g$ and of no other written item, then $o_t \to \sum_g O_g v_{x_g}$ as
+$\varepsilon \to 0$, so the heads reach a target that is a fixed linear combination of the $G$ items' values. But for
+$\varepsilon > 0$, no $G$, no product-form heads and no fixed $O_1, \dots, O_G$ make $o_t$ equal $O\, y_\rho$ on every
+state, for a fixed $O \ne 0$, where $y_\rho = \rho^{\top} S_{:, 1:d_v} / (\rho^{\top} S_{:, d_v + 1} + \varepsilon)$ is the normalized read
+under a nonzero nonnegative weighting $\rho$ that is not rank one.
+\end{lemma}
+
+\begin{proof}
+Head $g$ weights every write but $x_g$'s by zero and $x_g$'s positively, so its read returns $v_{x_g}$ as
+$\varepsilon \to 0$ (Appendix~\ref{app:proof-recall}), and $o_t$ is linear in the $y^{(g)}_t$. For the second
+statement, put the values on one channel $c$ where $O$'s column $O_{:,c}$ is nonzero, take states whose slot $n$ holds
+$m_n v_n$ on that channel and $m_n > 0$ in its normalizer, choose $e$ with $e^{\top} O_{:,c} = 1$ and set
+$o_g = e^{\top} (O_g)_{:,c}$. Both sides are linear in $v$, and the coefficients of $v_n$, divided by $m_n$, give
+\[
+  \sum_g o_g \frac{\phi(q^{(g)}_t)_n}{\langle \phi(q^{(g)}_t), m\rangle + \varepsilon}
+  = \frac{\rho_n}{\langle \rho, m \rangle + \varepsilon}
+  \qquad \text{for all } m \in (0, \infty)^N.
+\]
+Both sides are combinations of reciprocals of affine forms $\ell_a(m) = \langle a, m\rangle + \varepsilon$, and
+reciprocals of distinct nonconstant affine forms are linearly independent on an open set: multiplying
+$\sum_i c_i / \ell_i = 0$ by $\prod_j \ell_j$ gives a polynomial identity, which then holds everywhere, and at a point
+where $\ell_1 = 0$ and no other $\ell_j$ vanishes it gives $c_1 = 0$. For $\varepsilon > 0$, $\ell_a = \ell_b$ only
+when $a = b$, so the form $\ell_\rho$, whose coefficient on the right is $\rho_n \ne 0$ for $n \in \supp \rho$,
+appears on the left only through heads with $\phi(q^{(g)}_t) = \rho$. No head has one, since each head's weighting is
+rank one and $\rho$ is not.
+\end{proof}
+
+\subsection{Proofs of the body's results}\label{sec:proofs-body}
+
+\subsubsection{A read of one slot}\label{app:proof-pooling}
+
+\begin{general}[a read of one slot, Section~\ref{sec:introduction}]
+A read of state slot $n$ alone, $\phi(q_t) = r\, e_n$ with $r > 0$, of a slot some token has written returns the average
+of the values written there, each weighted by the key weight $\phi(k_j)_n$ that wrote it, times
+$\mathrm{den}_t / (\mathrm{den}_t + \varepsilon)$, and that average as $\varepsilon \to 0$. With $N < L$ slots, two of
+$L$ tokens that each write a nonzero feature share a slot with positive weights, and a read of that slot alone after
+both have written gives both values positive coefficients for all values, so it returns neither token alone.
+\end{general}
+
+\begin{proof}
+The read is $r$ times row $n$ of $S_t$: $\mathrm{num}_t = r \sum_{j \le t} \phi(k_j)_n\, v_j$ and $\mathrm{den}_t = r
+\sum_{j \le t} \phi(k_j)_n > 0$. So $y_t$ is $\sum_{j \le t} \phi(k_j)_n\, v_j / \sum_{j \le t} \phi(k_j)_n$, the
+key-weighted average, times $\mathrm{den}_t / (\mathrm{den}_t + \varepsilon)$, a factor below one that tends to one as
+$\varepsilon \to 0$. Now let token $j$ of $L$ write a positive weight on some slot $n_j$. With $N < L$ slots, two
+tokens $i$ and $j$ have the same such slot $n$. A read of slot $n$ alone after both gives $v_i$ and $v_j$ the
+coefficients $r\, \phi(k_i)_n / (\mathrm{den}_t + \varepsilon)$ and $r\, \phi(k_j)_n / (\mathrm{den}_t + \varepsilon)$,
+both positive for all values, while a read that returns one token alone gives every other token's value zero.
+\end{proof}
+
+\subsubsection{Softmax and linear attention as one form}\label{app:proof-one-form}
+
+\begin{proof}
+Softmax attention is the attention form with $\kappa(q, k) = \exp(q^{\top}k/\sqrt d)$ and $\varepsilon = 0$. It keeps
+token $j$'s key and value in a slot of its own and weights slot $j$ by a function of the query and the stored key, so
+after $T$ tokens it holds $T$ slots, and no fixed $N$ replaces them, since the exponential kernel's feature map is
+infinite-dimensional \citep{katharopoulos2020}. Normalized linear attention with a nonnegative kernel
+$\kappa(q, k) = \phi(q)^{\top}\phi(k)$ reads $\phi(q_t)^{\top} S_t = \sum_{j \le t} \kappa(q_t, k_j)\, \tilde
+v_j^{\top} = (\mathrm{num}_t, \mathrm{den}_t)$, so $y_t = \mathrm{num}_t / (\mathrm{den}_t + \varepsilon)$ is the
+attention form with offset $\varepsilon$. Its $N$ slots are the rows of $S_t$, weighted by $\phi(q_t)$, a function of
+the query alone.
+\end{proof}
+
+\subsubsection{A dense feature map}\label{app:proof-dense-overlap}
+
+\begin{proof}
+Let $\phi$ be dense, $\phi(k)_n \ne 0$ for every slot $n$ and key $k$. Every two writes then share every slot, and slot
+$n$ of $S_t$ holds $\sum_{j \le t} \phi(k_j)_n \tilde v_j$, every written value with a nonzero coefficient: storage by
+superposition. A dense nonnegative map is positive, so a nonzero nonnegative read $r$ gives every written token the weight
+$r^{\top}\phi(k_j) > 0$. A signed read $r$ isolates token $i$ among written tokens $J$, with $r^{\top}\phi(k_i) \ne 0$
+and $r^{\top}\phi(k_j) = 0$ for $j \in J \setminus \{i\}$, if and only if $\phi(k_i)$ lies outside the span of the
+other features, since a linear functional vanishes on a subspace and not on a given vector only when the vector lies
+outside it. Reads isolating each of $m$ written tokens therefore exist if and only if their features are linearly
+independent, which needs $m \le N$.
+\end{proof}
+
+\subsubsection{What determines recall}\label{app:proof-recall}
+
+\begin{general}[Proposition~\ref{prop:recall}]
+What determines recall is whether the state's $N$ groups can meet every read a task poses: a read gives written token
+$j$ the weight $c_{tj} = \sum_n \phi(q_t)_n\, \phi(k_j)_n$, so a group's tokens come back in its fixed ratio from a
+read of that group alone, and with nonnegative feature maps a read is exact for the weighting it needs over the written
+tokens, as $\varepsilon \to 0$, if and only if its weights over the groups assemble that weighting up to a positive
+scale. With any real feature maps and no decay, reads of $k$ different tokens of one sequence, each alone (its value's
+coefficient nonzero and every other written token's zero, for all values), by any read linear in the state, divided or
+not by a scalar the values do not change, need $N \ge k$.
+\end{general}
+
+\begin{proof}[Proof of Proposition~\ref{prop:recall}]
+Slot $n$ of $S_t$ is $\sum_{j \le t} \phi(k_j)_n \tilde v_j^{\top}$, a group whose weight on token $j$ is fixed when
+$j$ is written. A read with $r = \phi(q_t)$ gives token $j \le t$ the weight $c_j = r^{\top}\phi(k_j)$, so
+$y_t = \sum_{j \le t} c_j v_j / (\sum_{j \le t} c_j + \varepsilon)$, and a read of group $n$ alone has
+$c_j = r_n \phi(k_j)_n$, the group's own ratio. Let the maps be nonnegative and the read need a nonzero weighting
+$w \ge 0$ over the written tokens. If $\sum_j c_j > 0$, the output tends to $\sum_j c_j v_j / \sum_j c_j$ as
+$\varepsilon \to 0$, which equals $\sum_j w_j v_j / \sum_j w_j$ for all values if and only if $c$ is a positive
+multiple of $w$: setting one value to $e_1$ and the others to zero compares each token's two coefficients. If
+$\sum_j c_j = 0$, the output is zero for all values and the read fails.
+
+For the bound, let $k$ reads of one sequence return the tokens $x_1, \dots, x_k$, each alone, numbered in the order
+they are written. Read $i$ is linear in the state $\sum_j \phi(k_j)\tilde v_j^{\top}$, divided or not by a scalar the
+values do not change, so it returns $\sum_j W_i(\phi(k_j))\, v_j$ plus a term free of the values, with $W_i(\phi)$ a
+matrix linear in $\phi$. Returning $x_i$ alone, it has $W_i(\phi(k_{x_i})) \ne 0$ and $W_i(\phi(k_j)) = 0$ for every
+other written token $j$. An entry where $W_i(\phi(k_{x_i}))$ is nonzero is a linear functional $r_i^{\top}\phi$, so
+$r_i^{\top}\phi(k_{x_i}) \ne 0$ and $r_i^{\top}\phi(k_j) = 0$ for the others. Read $i$ comes after $x_i$ is written,
+so $x_1, \dots, x_{i-1}$ are written too, and the $k \times k$ matrix $C_{ih} = r_i^{\top}\phi(k_{x_h})$ is zero for
+$h < i$ and nonzero on its diagonal, of rank $k$. It is the product of the $k \times N$ matrix of the $r_i$ and the
+$N \times k$ matrix of the $\phi(k_{x_h})$, so $k \le N$.
+\end{proof}
+
+\subsubsection{The cost of dense linear attention at a large state}\label{app:proof-dense-cost}
+
+\begin{proof}
+The recurrent form writes $\phi(k_t)\tilde v_t^{\top}$ into the state at $N(d_v + 1)$ multiply-adds per token and reads
+$\phi(q_t)^{\top}S_t$ at as many again, $2TN(d_v + 1)$ per call and $2T^2(d_v + 1)$ at $N = T$. Causal softmax
+attention spends $d$ multiply-adds on the score and $d_v$ on the value of each of its $T(T+1)/2$ causal pairs,
+$T(T+1)(d + d_v)/2$ in all and $T(T+1)d_v$ at $d = d_v$; the reads alone, $T^2(d_v + 1)$, are that within a factor
+$(1 + 1/d_v)\,T/(T+1)$, and the writes add as many. The chunkwise form keeps the same state terms for each token and
+adds, for each chunk of $C$ tokens, $C(C+1)/2$ pairs at $N + d_v + 1$ each; the parallel form costs $N + d_v + 1$ for each
+of the $T(T+1)/2$ causal pairs, $\Theta(T^3)$ at $N = T$. The counts are multiply-adds and not time: the kernels run
+them on different units at different rates.
+\end{proof}
+
+\subsubsection{FSLA as linear attention}\label{app:proof-kronecker}
+
+\begin{general}[FSLA as linear attention, Section~\ref{sec:factored}]
+With no decay of the state, an FSLA head's numerator and normalizer are
+\[
+  (\mathrm{num}_t,\ \mathrm{den}_t) = \phi(q_t)^{\top} S_0 + \sum_{j \le t} \big(\phi(q_t)^{\top} \phi(k_j)\big)\,
+  \tilde v_j^{\top}
+\]
+under $\phi(k_j) = \bigotimes_l k_{j,l}$ and $\phi(q_t) = \sum_g r_{t,g} \bigotimes_l q_{t,g,l}$, so from a zero
+initial state it is normalized linear attention at feature dimension $N$ with offset $\varepsilon$. The identity holds
+for any real factors and any fixed order of the features.
+\end{general}
+
+\begin{proof}[Proof of the identity of Section~\ref{sec:factored}]
+Index slot $n$ by its level indices $(n_1, \dots, n_D)$, level $1$'s varying slowest. For $a \in \R^{B}$ and
+$b \in \R^{B'}$, $(a \otimes b)_{(i, i')} = a_i b_{i'}$, so by induction on $D$, $(\bigotimes_l p_l)_n = \prod_l
+p_{l, n_l}$. With no decay the state takes $S_t = S_{t-1} + \phi(k_t)\tilde v_t^{\top}$, and unrolling gives
+$S_t = S_0 + \sum_{j \le t} \phi(k_j)\tilde v_j^{\top}$. The read is linear in the query feature, so
+$\phi(q_t)^{\top} S_t = \phi(q_t)^{\top} S_0 + \sum_{j \le t} (\phi(q_t)^{\top}\phi(k_j))\, \tilde v_j^{\top}$ for any
+query feature, a gain-weighted sum of $G$ products included. No step uses a sign, and another fixed order of the slots
+is a permutation $\Pi$, and $(\Pi \phi(q_t))^{\top}(\Pi \phi(k_j)) = \phi(q_t)^{\top}\phi(k_j)$.
+\end{proof}
+
+\subsubsection{The Kronecker inner product}\label{app:proof-kron-inner}
+
+\begin{proof}
+Summing over the slots is summing over every tuple of level indices, so by distributivity
+\[
+  \phi(q_t)^{\top}\phi(k_j) = \sum_{n_1} \cdots \sum_{n_D} \prod_l q_{t,l,n_l}\, k_{j,l,n_l}
+  = \prod_l \sum_{i=1}^{B_l} q_{t,l,i}\, k_{j,l,i} = \prod_l \langle q_{t,l}, k_{j,l} \rangle.
+\]
+The $D$ inner products take $\sum_l B_l = P$ multiply-adds and their product $D - 1$ multiplies, where the inner product
+of the formed features would take $N$ multiply-adds after forming them; the pair's value term then costs $d_v + 1$
+multiply-adds, as in any linear attention. A query of $G$ terms gives the gain-weighted sum of $G$ such products, by
+linearity, at $G$ times the cost and $G$ multiplies by the gains.
+\end{proof}
+
+\subsubsection{Reachable weightings}\label{app:proof-radix}
+
+\begin{general}[reachable weightings, Section~\ref{sec:fsla}]
+The support of a Kronecker product $\bigotimes_l p_l$ is the product of its factors' supports for any real factors,
+and a nonnegative weighting of the state slots is reachable by nonnegative factors if and only if it has tensor rank at
+most one: a one-hot weighting on any slot is reachable, and a weighting of rank two, such as one on two diagonal slots
+alone, is not.
+\end{general}
+
+\begin{proof}
+Entry $n$ of $\bigotimes_l p_l$ is $\prod_l p_{l, n_l}$, nonzero if and only if every factor is, so the support is
+$\prod_l \supp p_l$. Read as a tensor of shape $B_1 \times \dots \times B_D$, a Kronecker product of $D$ vectors is an
+outer product, of tensor rank at most one. Conversely, a nonnegative weighting of tensor rank at most one is
+$w = \bigotimes_l p_l$ for some real factors, and then $w = |w| = \bigotimes_l |p_l|$, so nonnegative factors reach
+it. A nonzero one has mass $\sum_n w_n = \prod_l \|p_l\|_1$, so it is its mass times factors on the simplex,
+$w = \|w\|_1 \bigotimes_l |p_l| / \|p_l\|_1$. A one-hot weighting is $e_n = \bigotimes_l e_{n_l}$, while
+$e_1 \otimes e_1 + e_2 \otimes e_2$, at $D = 2$ the identity matrix on two slots of each level, has rank two.
+\end{proof}
+
+\subsubsection{A read of several terms}\label{app:proof-rank-g-read}
+
+\begin{general}[the read of $G$ terms, Proposition~\ref{prop:rank-g}]
+With $\varepsilon > 0$ and gains $r_{t,g} \ge 0$ not all zero, a read of $G$ terms summed before its one normalization
+is the normalized read under $\phi(q_t) = \sum_g r_{t,g} \bigotimes_l q_{t,g,l}$, a nonzero sum of $G$ nonnegative
+rank-one weightings of the state slots. Where every factor's activation is onto the simplex, as sparsemax and entmax
+with $\alpha > 1$ are, and the factors range freely, the read reaches every nonzero nonnegative weighting of
+nonnegative rank at most $G$, among them, at $G \ge 2$ and two levels at least two wide, weightings no one term
+reaches. Where term $g$ reads a positive normalizer $\mathrm{den}_{t,g}$, its own read counts with weight
+$r_{t,g}\, \mathrm{den}_{t,g} / (\sum_h r_{t,h}\, \mathrm{den}_{t,h} + \varepsilon)$, and no number of separately
+normalized product-form query heads mixed by a fixed output projection reads under a weighting that is not rank one.
+\end{general}
+
+\begin{proof}
+Write term $g$'s read as $(\mathrm{num}_{t,g}, \mathrm{den}_{t,g}) = (\bigotimes_l q_{t,g,l})^{\top} S_t$. The read
+is linear in the query feature, so $\phi(q_t)^{\top} S_t = \sum_g r_{t,g} (\mathrm{num}_{t,g}, \mathrm{den}_{t,g})$
+and
+\[
+  y_t = \frac{\sum_g r_{t,g}\, \mathrm{num}_{t,g}}{\sum_g r_{t,g}\, \mathrm{den}_{t,g} + \varepsilon},
+\]
+the normalized read under $\phi(q_t)$, a sum of $G$ nonnegative rank-one weightings (Appendix~\ref{app:proof-radix}),
+nonzero since some gain is positive.
+
+An activation onto the simplex reaches every point of it: sparsemax by its definition, and entmax with $\alpha > 1$,
+which maps the logits $z_i = p_i^{\alpha - 1}/(\alpha - 1)$ on the support of $p$ and $z_i \le 0$ off it to $p$, its
+threshold zero. Take a nonzero nonnegative $w$ of nonnegative rank $G' \le G$, a sum of $G'$ nonzero nonnegative
+rank-one weightings $w_g$, and split $w_1$ into $G - G' + 1$ equal parts, so there are $G$. Each $w_g$ is
+$\|w_g\|_1 \bigotimes_l p_{g,l}$ with every $p_{g,l}$ on the simplex (Appendix~\ref{app:proof-radix}), which term $g$
+takes with the factors $p_{g,l}$ and the gain $r_{t,g} = \|w_g\|_1$. At $G = 2$ the terms $e_1 \otimes e_1$ and $e_2
+\otimes e_2$, at two levels at least two wide, give a weighting of rank two, which no one term reaches.
+
+Term $g$ contributes $r_{t,g}\, \mathrm{num}_{t,g} / (\sum_h r_{t,h}\, \mathrm{den}_{t,h} + \varepsilon)$ to $y_t$,
+which is $\lambda_g\, \mathrm{num}_{t,g} / \mathrm{den}_{t,g}$ with $\lambda_g = r_{t,g}\, \mathrm{den}_{t,g} /
+(\sum_h r_{t,h}\, \mathrm{den}_{t,h} + \varepsilon)$ wherever $\mathrm{den}_{t,g} > 0$: each term's own normalized read
+counts in proportion to its gain times the normalizer it reads. These weights depend on the state, and fixed output
+weights cannot provide them: separately normalized product-form heads mixed by a fixed output projection give no
+normalized read under a weighting that is not rank one (Lemma~\ref{app:grouped}).
+\end{proof}
+
+\subsubsection{A dense side at every level}\label{app:proof-pattern-dichotomy}
+
+\begin{general}[the sparsity patterns, Section~\ref{sec:fsla}]
+For the exact feature map, with levels at least two wide and sparse activations that reach every point mass, a
+sparsity pattern guarantees every pair $j \le t$ a positive weight if and only if every level has a dense side, and
+then no read is clean once two tokens are written, so a clean read needs a level sparse on both sides. With a dense
+side at every level, a pair's weight has a nonzero gradient through a level's dense logits whenever the other side's
+factor there is not constant.
+\end{general}
+
+\begin{proof}
+We take the exact feature map: nonnegative nonzero factors, a dense factor the softmax of its logits and so positive,
+a sparse factor the output of an activation that reaches every point mass. In one read term, the weight of a pair is
+$\kappa_{tj} = \prod_l \langle q_{t,l}, k_{j,l}\rangle$ (Appendix~\ref{app:proof-kron-inner}), zero if and only if
+at some level the two factors' supports are disjoint; with $G$ terms it is a gain-weighted sum of such weights, and
+the argument holds term by term. At a level with a dense side the dense factor is positive and the other nonzero, so
+their overlap is positive. With a dense side at every level every overlap is, $\kappa_{tj} > 0$ for every pair
+$j \le t$, and no read is clean once two tokens are written. If instead some level $l^\ast$ is sparse on both sides,
+give token $j$'s key factor there the point mass $e_b$ and token $t$'s query factor the point mass $e_a$ with
+$a \ne b$, for some $j < t$. Their supports miss, so $\kappa_{tj} = 0$, and
+the guarantee fails.
+
+Say the query's factor is dense at level $l$, $p = q_{t,l} = \softmax(z)$, and let
+$\gamma = \prod_{l' \ne l} \langle q_{t,l'}, k_{j,l'}\rangle > 0$. Through the softmax Jacobian
+$\mathrm{diag}(p) - p p^{\top}$,
+\[
+  \frac{\partial \kappa_{tj}}{\partial z} = \gamma\, p \odot \big(k_{j,l} - \langle p, k_{j,l}\rangle \mathbf{1}\big),
+\]
+which is zero only when $k_{j,l}$ is constant, since $p > 0$; a dense key factor is the symmetric case. The output
+carries the pair's gradient on, since $\partial y_t / \partial \kappa_{tj} = (v_j - y_t)/(\mathrm{den}_t + \varepsilon)$.
+\end{proof}
+
+\subsubsection{Alternation's support}\label{app:proof-alt-cost}
+
+\begin{general}[alternation's support, Section~\ref{sec:alternation}]
+Under alternation with $D \ge 2$ levels and $\nu_l < B_l$ nonzeros at each sparse level $l$, each side's support has at
+most $\prod_{\mathrm{sparse}} \nu_l \prod_{\mathrm{dense}} B_l$ slots, a proper fraction of $N$ on both sides: 1,024 of
+65,536 at two levels of width 256 with four nonzeros at the sparse level.
+\end{general}
+
+\begin{proof}
+A side's support is the product of its factors' supports (Appendix~\ref{app:proof-radix}), with at most $\nu_l$ indices
+at each sparse level and $B_l$ at each dense one. Under alternation each side is sparse at some level, so with
+$\nu_l < B_l$ its support is a proper fraction of $N = \prod_l B_l$. At two levels of width $256$ with four nonzeros at
+the sparse level, each side has at most $4 \cdot 256 = 1{,}024$ of the $65{,}536$ slots, one in $64$.
+\end{proof}
+
+\subsubsection{Chunked evaluation}\label{app:proof-window}
+
+\begin{proof}
+Let token $t$ lie in the chunk that starts at token $s$, and let $S_{s-1}$ be the state after every token before the
+chunk. Unrolling the update from the chunk's start gives $S_t = S_{s-1} + \sum_{s \le j \le t} \phi(k_j)\tilde v_j^{\top}$,
+token $t$ included since it reads after it writes. Multiplying on the left by $\phi(q_t)^{\top}$ and using
+$\phi(q_t)^{\top}\phi(k_j) = \prod_l\langle q_{t,l}, k_{j,l}\rangle$ (Appendix~\ref{app:proof-kron-inner}),
+\[
+  \phi(q_t)^{\top} S_t = \underbrace{\phi(q_t)^{\top} S_{s-1}}_{\text{cross-chunk}}
+  + \underbrace{\sum_{s \le j \le t} \Big(\prod_l \langle q_{t,l}, k_{j,l}\rangle\Big)\, \tilde v_j^{\top}}_{\text{within-chunk}},
+\]
+whose left side does not mention $C$. Both entries of $\tilde v_j$ are carried, so the identity holds for the numerator
+and the normalizer alike, and the output divides their sums; dividing each term by its own normalizer and adding would
+not give it. A partial last chunk, $C \ge T$ and $C = 1$ are the same computation.
+\end{proof}
+
+\subsubsection{Cost and the support}\label{app:proof-live-digit-cost}
+
+\begin{proof}
+A token's key touches the support of $\phi(k_t) = \bigotimes_l k_{t,l}$, its $\prod_l |\supp k_{t,l}|$ slots
+(Appendix~\ref{app:proof-radix}), and a read term the $\prod_l |\supp q_{t,g,l}|$ slots of its own. A product of
+$|\supp p_l| \le B_l$ equals $N = \prod_l B_l$ only when every factor has full support, that side dense at every level.
+A decode step's write adds zero outside the key's support and its read gives zero weight outside the query's, so it
+reads and writes only those slots. A slot no key has written holds zero in its numerator and its normalizer, so a
+kernel that visits it in a whole tile spends work and changes nothing: the kernels' work follows these supports in
+whole tiles, the cost model of Section~\ref{sec:kernels}.
+\end{proof}

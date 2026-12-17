@@ -1,0 +1,37 @@
+\section{Attention in slots}\label{sec:attention}
+
+An attention form contracts a query against per-token entries whose keys are fixed when written:
+\[
+  y_t = \frac{\sum_{j \le t} \kappa(q_t, k_j)\, v_j}{\sum_{j \le t} \kappa(q_t, k_j) + \varepsilon}.
+\]
+Token $t$'s output $y_t$ weights each value $v_j$ with $j \le t$ by a nonnegative kernel $\kappa$ of the query $q_t$ and
+the key $k_j$ written with that value. Softmax attention is the instance with an exponential kernel and $\varepsilon = 0$
+\citep{vaswani2017,tsai2019}. The additive offset $\varepsilon \ge 0$ in the normalizer makes FSLA's read an instance
+too (Section~\ref{sec:fsla}).
+
+Linear attention sets $\kappa(q, k) = \phi(q)^{\top} \phi(k)$ for a feature map $\phi$ of dimension $N$, so the
+history accumulates into a state whose size stays fixed as the sequence grows \citep{katharopoulos2020}. Appending a
+one to each value, $\tilde v_j = (v_j, 1)$, lets one state hold the numerator and the normalizer of the attention
+form:
+\[
+  S_t = \sum_{j \le t} \phi(k_j)\, \tilde v_j^{\top}, \qquad \phi(q_t)^{\top} S_t = (\mathrm{num}_t,\ \mathrm{den}_t).
+\]
+Each row of the state is a slot. Row $n$ holds the values written so far, each weighted by its key's $n$-th feature,
+and its last channel, the normalizer, holds the sum of those weights. A query reads the state by weighting its $N$
+slots with $\phi(q_t)$, and the output is the normalized read $y_t = \mathrm{num}_t / (\mathrm{den}_t + \varepsilon)$.
+Throughout, the arithmetic is exact and feature maps and read gains (Section~\ref{sec:fsla}) are nonnegative. The
+offset is positive, $\varepsilon > 0$, which keeps the output defined when a query's support meets no written slot. The
+worked examples take $\varepsilon \to 0$.
+
+Softmax attention keeps one slot per token and linear attention keeps $N$ fixed slots, two ways of computing attention
+against past tokens that differ in how they address those tokens. Softmax attention addresses token $j$ by its stored
+key $k_j$, so after $T$ tokens its key-value cache holds $T$ keys \citep{vaswani2017,shazeer2019mqa}. No linear attention of fixed $N$
+reproduces that read on every sequence, since the exponential kernel's feature map is infinite-dimensional
+\citep{katharopoulos2020}. Normalized linear attention with a
+nonnegative kernel addresses its $N$ slots through $\phi(q_t)$, a function of the query alone. Both are instances of
+the attention form \citep{tsai2019} (Appendix~\ref{app:proof-one-form}).
+
+A dense (full-support) feature map writes every token on every state slot, storage by superposition, so a nonnegative
+read weights every earlier token positively. A signed read separates at most $N$ tokens \citep{schlag2021fwp}, those with
+linearly independent features. Tokens that share a slot can still be told apart through other slots they
+write, so what bounds recall is the number of slots, not their sharing (Section~\ref{sec:recall}).

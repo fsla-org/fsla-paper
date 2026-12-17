@@ -1,0 +1,145 @@
+\documentclass{article}
+
+\newif\ifreview
+\reviewtrue
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}[section]   % the appendices only (Lemma A.1); the body states no lemma.
+\newtheorem*{general}{General case}   % appendix A's full statement of a body result, every hypothesis stated
+\theoremstyle{definition}
+\newtheorem{conjecture}{Conjecture}
+
+\usepackage[section]{placeins}
+\usepackage{array}      % >{\raggedright} column specs in the manifest table
+\usepackage{booktabs}
+\usepackage{multirow}   % Table: two uses of the feature map
+\usepackage{graphicx}   % \rotatebox in comparison tables
+\usepackage{float}      % [H] to pin tables/figures exactly where defined (no floating)
+\raggedbottom           % with pinned [H] floats, don't stretch glue to fill pages; keep spacing uniform
+\graphicspath{{../figures/}{figures/}}  % data figures (relative to generic/ build cwd)
+\usepackage{xcolor}     % \color in \TODO
+\usepackage{pgfplots}   % self-contained crossover plot (loads tikz)
+\pgfplotsset{compat=1.16}  % conservative: works across texlive versions
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okvermillion}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okpurple}{HTML}{CC79A7}\definecolor{okorange}{HTML}{E69F00}\definecolor{oksky}{HTML}{56B4E9}
+\pgfplotscreateplotcyclelist{paper}{{okblue,mark=*},{okvermillion,mark=square*},{okgreen,mark=triangle*},{okpurple,mark=diamond*},{okorange,mark=pentagon*},{oksky,mark=o}}
+\pgfplotsset{paper plot/.style={width=\linewidth, height=0.6\linewidth, cycle list name=paper, axis lines=left,
+  tick align=outside, tick style={black!60}, every axis plot/.append style={thick, mark size=1.6pt},
+  label style={font=\small}, tick label style={font=\footnotesize}, legend style={draw=none, font=\footnotesize},
+  major grid style={black!12}, clip mode=individual},
+  paper panel/.style={width=0.5\linewidth, height=0.42\linewidth}}
+\usepackage{pgfplotstable}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds, calc, shapes.misc}  % architecture diagram; the failure mark's cross
+\tikzset{paper failure/.style={cross out, draw, thick, minimum size=5pt, inner sep=0pt}}
+
+\usepackage{natbib}
+\usepackage{url}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,71,171}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,   % \ref, \eqref, section/table links
+  citecolor=linkblue,   % \citep, \citet
+  urlcolor=linkblue,    % \url
+  pdftitle={Factored Sparse Linear Attention: Trading Addressability for State Size}
+}
+
+\ifreview
+  \renewcommand{\headeright}{Under review}
+  \renewcommand{\undertitle}{Under review}
+\else
+  \usepackage{draftwatermark}
+  \SetWatermarkText{Preprint}
+  \SetWatermarkScale{1}
+  \SetWatermarkColor[gray]{0.92}
+\fi
+
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\entmaxop}{\mathrm{entmax}}
+\long\def\TODO#1{{\color{red}[TODO: #1]}}
+\long\def\placeholder#1{{\color{blue}[PLACEHOLDER: #1]}}
+
+\input{numbers}
+
+\title{Factored Sparse Linear Attention: Trading Addressability for State Size}
+
+\ifreview
+  \author{Anonymous Author(s)}
+\else
+  \author{%
+    Blake Bottum\\
+    Independent Researcher\\
+    \texttt{blakebottum.research@gmail.com}%
+  }
+\fi
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+Linear attention compresses a sequence into a state of $N$ slots, and a read of one slot alone returns its tokens as a
+weighted average fixed when they were written. Recall needs large states \citep{ghriss2026kata}: reading back each of
+$T$ tokens alone needs $N \ge T$, and a dense state that large costs about twice causal softmax attention. We give up
+addressability, the set of weightings of the slots one query can form, to gain state size. Factored Sparse Linear Attention (FSLA)
+is a framework for building key features as Kronecker products of any number of nonnegative factors, each dense or
+sparse, and query features as sums of $G$ such products. Its $N$ state slots cost only the sum of the factors' widths in projected outputs for each key or query term, 512 for
+65,536 slots at two factors of width 256. A query weights the slots by $G$ outer products, summed. It makes new patterns possible, such as $G$ terms read under
+one normalization and the alternating pattern we study, sparse at each factor on the key's or the query's side and
+dense on the other. Like softmax attention, alternation gives every earlier token a positive
+weight and a gradient and selects by relative weight. Its exact zeros make the state affordable: each key or query term
+touches the slots in the product of its factors' supports, 1,024 (of 65,536) in the configuration we measure. No read returns one token alone. One set of our tensor-core kernels computes
+chunked linear attention for every pattern of the framework, with work that tracks each token's support rather than
+$N$. We time prefill and decode on a B200 against
+FlashAttention-4 and dense linear attention. At $N = T = 65{,}536$ in the sparse setting we study, FSLA's prefill takes
+\result{fsla-prefill-nl}, where FlashAttention-4 takes \result{fa4-matched} on the matched configuration of 16 causal
+query heads. We train no model, so learned retrieval and model quality stay open.
+
+\end{abstract}
+
+\keywords{linear attention \and recurrent memory \and sparse routing \and entmax \and associative recall \and efficient transformers}
+
+\input{../sections/01_introduction}
+\input{../sections/02_attention}
+\input{../sections/03_recall}
+\input{../sections/04_fsla}
+\input{../sections/05_kernels}
+\input{../sections/06_performance}
+\input{../sections/07_related}
+\input{../sections/08_limitations}
+\input{../sections/09_conclusion}
+
+\ifreview\else
+  \section*{Acknowledgments}
+  The author thanks Weigao Sun for early feedback on the idea and for his
+  encouragement in pursuing it. Compute for this work was supported in part by
+  a credit grant from CloudRift (\url{https://cloudrift.ai}).
+\fi
+
+\section*{Use of AI tools}
+The framework, the design decisions and the claims are the author's. AI assistants
+(Claude, Codex, Gemini) helped write and edit the text, draft and check the proofs, and write and test the kernel code.
+All results were reviewed by the author, and the measured numbers come from the released code and stored measurement
+records.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{../sections/10_proofs}
+
+\end{document}

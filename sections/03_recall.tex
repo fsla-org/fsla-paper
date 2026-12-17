@@ -1,0 +1,42 @@
+\section{How large a state recall needs}\label{sec:recall}
+
+Large states are needed for recall capacity, and what sets recall is whether the state's $N$ slots, each a group of
+tokens, can answer every read a task requires. Recall answers a question with the value the context wrote under its
+key, as in answering 3 to \texttt{B} after \texttt{A 4 B 3 C 6}. On the Pile, recall explains 82 percent of the
+perplexity gap between attention and gated-convolution models in Arora et al.'s comparison \citep{arora2023zoology}. The need reaches
+one slot per token when every token reads back its own value (Proposition~\ref{prop:recall}). Ghriss and Chakraborty cast recall at a fixed state size in normalized linear
+attention as a spherical-packing problem, in which memory collision saturates the packing \citep{ghriss2026kata}.
+
+Each state slot holds a group of tokens, their values weighted by the key features each token fixed when it was
+written. In that context, a slot that \texttt{A} and \texttt{B} alone wrote with weights $a$ and $b$ holds
+$4a + 3b$, over $a + b$ in its normalizer. A read weights the groups by its query's features $\phi(q_t)$, so token $j$
+gets the weight
+\[
+  c_{tj} = \sum_n \phi(q_t)_n\, \phi(k_j)_n,
+\]
+and the output averages the written tokens' values under those weights. A token not yet written is in no group, so
+tokens of different sequences can share a group without being mixed.
+
+\begin{proposition}\label{prop:recall}
+Tokens written into one group of the state come back in that group's fixed ratio from a read of that group alone.
+What determines recall is thus whether the state's $N$ groups can meet every read a task poses. Reading $k$ tokens
+of one sequence, each alone, needs $N \ge k$.
+\end{proposition}
+Each group's ratios are fixed as its tokens are written, and a read is exact only when the groups it weights, taken
+together, already hold the written tokens in the proportions the read needs. Take the case where every token's read
+must return the value that token itself wrote. Token $t$'s read needs a group that holds token $t$ and none of the earlier tokens, a group no
+earlier read can use, so with fewer slots than tokens some read is not exact. In the toy task, if a question may name any of
+\texttt{A}, \texttt{B} and \texttt{C}, each needs a group of its own. On two slots some question cannot be read back
+alone, such as \texttt{B} from a slot it shares with \texttt{A}, which returns $(4a + 3b)/(a + b)$. A read is exact
+only as $\varepsilon \to 0$, and the bound holds for any read linear in the state (Appendix~\ref{app:proof-recall}).
+With a dense map it is the capacity limit of fast weights, whose associations interfere once they outnumber the key
+space's dimension \citep{schlag2021fwp}.
+
+A dense state large enough for the worst case of recall gives up linear attention's cost advantage. At $N = T$, dense
+linear attention's recurrent form costs $2T^2(d_v+1)$ multiply-adds per call, about twice causal softmax attention's
+$T(T+1)(d+d_v)/2$ at key width $d$ and value width $d_v = d$. A dense map keeps $T$ tokens apart only
+by the linear independence of their features, which needs $N \ge T$ (Section~\ref{sec:attention}), and each token then
+writes and reads all $N$ slots, $N(d_v+1)$ multiply-adds each. The chunkwise form computes the pairs inside a chunk
+directly and the rest through the state, and costs more; the parallel form costs $\Theta(T^2 N)$, or $\Theta(T^3)$ at
+$N = T$. These count work, not time (Appendix~\ref{app:proof-dense-cost}). A state this large is affordable only if
+each token touches a small part of it, which FSLA's factored, sparse map provides (Section~\ref{sec:fsla}).

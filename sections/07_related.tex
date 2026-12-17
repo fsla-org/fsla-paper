@@ -1,0 +1,46 @@
+\section{Related work}\label{sec:related}
+
+FSLA's family is linear attention whose key feature factors as a Kronecker product, each factor dense or sparse by
+level and side, and whose query feature sums $G$ such products. Designs whose update reads the state, the delta rule
+and its descendants, are not linear attention in this sense \citep{yang2024deltanet,yang2024gdn} (Lemma~\ref{app:routed-slot}).
+
+Prior linear attention keeps a dense state, of fixed size in Performer's positive random features
+\citep{choromanski2021performer} and Hedgehog's learned maps \citep{zhang2024hedgehog}, which are chosen for fidelity
+to softmax. HGRN2, a gated linear recurrent network, and Ghriss and Chakraborty's kernelized linear attention enlarge the
+state by an outer-product expansion with no added parameters and keep it dense \citep{qin2024hgrn2,ghriss2026kata}.
+Where such a state merges facts, HOLA, a hippocampus for linear attention, keeps them in an
+exact key-value cache \citep{cui2026hola}, and Softmax Linear Attention gates heads with a softmax
+\citep{xu2026softmaxlinear}. Neither enlarges the recurrent state.
+
+FSLA's address has precedents outside linear attention, where large memories have been addressed sparsely and in
+factored form. Sparse access memory reads $k$ slots that a nearest-neighbour search returns and writes to the slots
+it last read and the least recently used one \citep{rae2016sam}. Product-key memories score the Cartesian product of two codebooks with exact top-$k$ over
+$n_{\mathrm{keys}}$ keys in $O((\sqrt{n_{\mathrm{keys}}} + k^2)\, d_q)$, and they hold trained weights rather than per-sequence state
+\citep{lample2019pkm,berges2024memorylayers}.
+
+Sparse routing withholds gradient from the options it does not select, and prior designs pair the sparse choice with a
+dense component every token reaches. DeepSeekMoE's shared experts, in a mixture-of-experts (MoE) model, and
+mixture-of-memories' shared memory are such components \citep{dai2024deepseekmoe,du2025mom}. Alternation builds the
+dense path into the factorization itself. Other designs estimate the sparse choice's gradient, by straight-through
+estimation \citep{bengio2013straightthrough}, SparseMixer \citep{liu2023sparsemixer} or Default MoE's dense
+backpropagation \citep{panda2025defaultmoe}, or add load-balancing losses \citep{shazeer2017moe}.
+
+Sparse Delta Memory (SDM) reaches a state of $N$'s size by product keys and a delta rule with hard top-$k$
+\citep{cabannes2026sdm,yang2024deltanet,yang2024gdn}, where FSLA keeps attention's additive accumulation with no delta
+rule. SDM is not Kanerva's sparse distributed memory \citep{kanerva1988sdm}, which attention approximates
+\citep{bricken2021sdm}. SDM, SSE and direct access attention each compute one fixed access pattern. FSLA's kernels compute
+every pattern of dense and sparse factors by level and side, with $G$ read terms sharing one normalization. Raven
+writes each token to the top-$k$ of $M$ slots chosen by a sigmoid router and reads all $M$ by a softmax
+\citep{afzal2026raven}. RAM-Net addresses a slot array by a Kronecker product of per-level softmaxes cut to the top $k$, on
+both the write and the read \citep{xiao2026ramnet}. Fast-weight Product Key Memory (FwPKM) addresses slots by product keys
+and updates the selected slots by chunked gradient descent on a rewrite objective \citep{zhao2026fwpkm}. The direct
+comparators' largest reported states are $N = 512$ for Raven \citep{afzal2026raven}, $4^6$ for RAM-Net
+\citep{xiao2026ramnet}, $480^2$ for SDM, $512^2$ for FwPKM \citep{zhao2026fwpkm} and $256$ for
+Mamba-2 \citep{dao2024mamba2}. Earlier bounds tie recall to the state. Exact recall needs a recurrent state that grows
+with the number of pairs recalled \citep{arora2024based}, and a fixed-state model cannot copy past its state
+\citep{jelassi2024copying}.
+
+Grouped-query and multi-query attention share one KV head among several query heads
+\citep{ainslie2023gqa,shazeer2019mqa}. They are the KV-cache baseline for FSLA's state and the prior art for its read
+of several query terms against one state. Multi-head latent attention caches 576 elements per token per layer,
+a 512-element latent and a 64-element decoupled key \citep{deepseek2024v2}.

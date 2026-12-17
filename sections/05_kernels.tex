@@ -1,0 +1,64 @@
+\section{Kernels}\label{sec:kernels}
+
+A prefill call over $T$ tokens is five launches on one stream, run over chunks of $C$ tokens: the feature projection, a
+scheduling launch, the cross-chunk kernel, the within-chunk kernel and the normalization kernel. The feature projection
+computes each token's $P$ outputs for its key and for each read term and applies each level's activation, storing the
+factors in u8 scaled to a unit maximum. A read term's gain $r_{t,g}$ is the softplus of one more projected output plus a
+bias. The scheduling launch gives each thread block a set of one head's state slots to own for the whole call, chosen by
+a cost model of the cross-chunk kernel's work. It also marks per level the entries each chunk's tokens can reach. The
+cross-chunk kernel then steps through the chunks. For each chunk it reads the state as of the chunk's start for the
+chunk's read terms and adds the chunk's writes to it. The within-chunk kernel weights the pairs inside a chunk and reads
+no state. It is launched dependent on the cross-chunk kernel and starts once every cross-chunk thread block has started,
+on the multiprocessors they leave free. The normalization kernel runs last. Decode is one launch per step: resident
+thread blocks take heads from a work queue, and each step writes its token into the state and then reads it.
+
+For any chunk size $C$, a token's numerator and normalizer are the state at its chunk's start read by its query, plus
+its chunk's values up to its own, each weighted by its pair. The cross-chunk kernel computes the first term and the
+within-chunk kernel the second. For token $t$ in the chunk that starts at token $s$,
+\[
+  \phi(q_t)^{\top} S_t = \phi(q_t)^{\top} S_{s-1}
+  + \sum_{s \le j \le t} \Big(\sum_{g=1}^{G} r_{t,g} \prod_l \langle q_{t,g,l}, k_{j,l} \rangle\Big)\, \tilde v_j^{\top},
+\]
+with each pair's weight summed over read terms from one inner product per level (Section~\ref{sec:factored}). The output
+divides the summed numerator by the summed normalizer, $y_t = \mathrm{num}_t / (\mathrm{den}_t + \varepsilon)$, and
+dividing each term by its own normalizer would not give it (Appendix~\ref{app:proof-window}). Since the identity holds for every $C$, the chunk size is
+the kernels' choice, set per card to balance the cross-chunk kernel against the within-chunk kernel. In floating point
+it changes only the rounding.
+
+In the kernels, a head's $G$ read terms share one copy of its state and its key factors. In the cross-chunk kernel all
+$G$ terms read the same copy, so a larger $G$ adds no copy of the state and no second update. The within-chunk kernel loads a
+chunk's key factors once for all $G$ terms. It computes each level's inner products from the u8 factors with no rounding,
+on integer tensor cores, multiplies the levels in fp32 and never stores the $C \times C$ matrix of pair weights. Both
+kernels add each term's numerator and normalizer, without the term's scale factors and gain, into fp32 buffers, one
+row per head and term. The normalization kernel then weights a head's $G$ rows by their gains and scales and sums them.
+It adds $\varepsilon$ once, divides and writes one bf16 vector per head. A decode step combines its terms the same way.
+
+A sparse kernel's work follows its tokens' supports, rounded up along each axis to whole tensor-core tiles. A tile no
+token reaches is skipped, and one processed is processed whole \citep{chen2022pixelated,guo2025sonicmoe}. A token's
+key touches $\prod_l |\supp k_{t,l}|$ state slots and each of its read terms $\prod_l |\supp q_{t,g,l}|$. That count
+is $N$ only when the side is dense at every level, and in the alternating setting of Section~\ref{sec:alternation} it
+is a proper fraction of $N$. A decode step reads and writes only those slots, visiting the union of its key's and its read terms'
+supports and writing each slot before any term reads it (Appendix~\ref{app:proof-live-digit-cost}).
+
+At fixed $N$, $C$, $G$ and widths, the prefill's work grows linearly in $T$, where attention's grows as $T^2$. Each
+of the five launches does at most $aT + b$ work, with $a$ and $b$ free of $T$. The feature projection and the
+normalization kernel do a fixed amount of work per token. The scheduling launch marks one word per tile, chunk and
+level, at most $N D \lceil T/C \rceil$ in all, and the search that sets each thread block's slots costs the same at
+every $T$. The cross-chunk kernel writes each token into the state and reads the state for it once, and the
+within-chunk kernel pairs it with at most $C$ tokens of its chunk.
+Causal softmax attention pairs each token with every earlier one, $T(T+1)(d+d_v)/2$ multiply-adds in all
+(Section~\ref{sec:recall}).
+
+Each state slot stores its $d_v$ value channels as 24-bit block-floating-point mantissas, with one exponent byte per 32
+channels and an fp32 normalizer, $3 d_v + 8$ bytes in all. Here $d_v$ is rounded up to a multiple of 32. Reads move a
+mantissa's 16-bit high part, and only writes touch its 8-bit low part. A head's state takes $N (3 d_v + 8)$ bytes
+whatever $T$, 13,107,200 at $N = 65{,}536$ and $d_v = 64$, and a read moves $2 d_v + 16$ bytes per slot. A bf16
+key-value (KV) cache at key width $d = 64$ stores 256 bytes per token for each KV head
+\citep{ainslie2023gqa,shazeer2019mqa}. One FSLA head's state thus takes as many bytes as one KV head's cache at $T =
+51{,}200$. In bytes, four FSLA heads equal multi-head latent attention's 576-element cache, 1,152 bytes per token, at
+about 45,500 tokens \citep{deepseek2024v2}.
+
+Accumulation is fp32, values and outputs bf16, and the key and query factors u8 scaled to a unit maximum. The kernels
+are tested against an fp64 reference on the same dequantized operands, at the tolerances the released code states
+\citep{fsla2026code}, so the u8 rounding is outside them. That rounding zeroes a dense factor's entries
+below $1/510$ of its maximum, so the positive weights of a dense side (Section~\ref{sec:fsla}) hold for the exact map.

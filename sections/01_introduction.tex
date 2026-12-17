@@ -1,0 +1,78 @@
+\section{Introduction}\label{sec:introduction}
+
+A read of one state slot alone returns the tokens written there as their average weighted by the key weights they
+wrote, so linear attention with too few slots merges tokens. Its state has $N$ slots, each a sum of past values
+weighted by one feature of their keys \citep{katharopoulos2020}. Say tokens $i$ and $j$ alone write weights $a$ and $b$
+to a slot. A query reading only that slot returns $(a v_i + b v_j)/(a + b)$ as the normalizer's offset
+$\varepsilon$ goes to zero, and no read of that slot alone tells the two apart (Appendix~\ref{app:proof-pooling}).
+Softmax attention keeps every key and value in a cache that grows with the sequence, so it fixes no mixture when a token is written \citep{vaswani2017,shazeer2019mqa}. Recall needs large
+states \citep{ghriss2026kata}, since reading each of $T$ tokens on its own needs $N \ge T$ slots
+(Section~\ref{sec:recall}). A dense state of that size costs about twice causal softmax attention's work, which gives
+up the reason to use linear attention. We trade addressability, the set of slot weightings one query can form, for
+state size (Figure~\ref{fig:tradeoff}). A Kronecker-factored feature map with factors of widths $B_1, \dots, B_D$ gives $N = \prod_l B_l$ state
+slots from $\sum_l B_l$ projected outputs. One factored query then weights the slots only as an outer product of its
+factors, and a read of $G$ terms as a sum of $G$ outer products.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.5cm, y=0.5cm, font=\footnotesize]
+  \fill[okblue!35] (0,0) rectangle (4,4);
+  \draw[black!30, step=1] (0,0) grid (4,4);
+  \draw[okvermillion, line width=1.2pt] (0,0) rectangle (4,4);
+  \node[align=center, anchor=north] at (2,-1.1) {(a) a dense, unfactored map:\\every key writes every slot,\\a query's weights need not\\be an outer product};
+  \begin{scope}[shift={(10,0)}]
+    \fill[okblue!35] (0,2) rectangle (4,3);
+    \fill[okgreen!35] (0,0) rectangle (4,1);
+    \fill[okvermillion!45] (1,2) rectangle (2,3);
+    \fill[okvermillion!45] (1,0) rectangle (2,1);
+    \draw[black!30, step=1] (0,0) grid (4,4);
+    \draw[okvermillion, line width=1.2pt] (1,0) rectangle (2,4);
+    \node[right, okblue] at (4.2,2.5) {key of token $j$};
+    \node[right, okgreen] at (4.2,0.5) {key of token $i$};
+    \node[above, okvermillion] at (1.5,4.1) {query of token $t$};
+    \node[rotate=90] at (-0.6,2) {first level};
+    \node at (2,-0.5) {second level};
+    \node[align=center, anchor=north] at (2,-1.1) {(b) two levels: each key writes one row,\\the query reads one column,\\which crosses both rows};
+  \end{scope}
+\end{tikzpicture}
+\caption{Addressability for state size on a $4 \times 4$ state. (a) A dense, unfactored feature map writes every key on
+every slot, and a query's weighting of the 16 slots need not be an outer product, at 16 projected outputs per
+token. (b) A map of two factors
+writes tokens $i$ and $j$ on different rows, the keys being sparse at the first level, so their writes stay apart, from
+8 projected outputs per token. Its query is sparse at the second level and weights the slots as an outer product, here
+one column, which crosses both rows (shaded), so this query reads both tokens.}\label{fig:tradeoff}
+\end{figure}
+
+FSLA is linear attention with a factored feature map and sparse-aware kernels that scale it to large states. Its key
+feature is a Kronecker product of small nonnegative factors, one per level, and its query feature a sum of $G$ such
+products, its read terms, normalized once. At two levels of width 256 the state has $N = 65{,}536$ slots, for 512 projected outputs
+per key and as many per query term. A factor is dense when every entry is positive, as a softmax's are, and sparse
+when some entries are exact zeros, as entmax can produce \citep{martins2016sparsemax,peters2019sparse}. The slots a key writes or a read term reads, its support,
+are the product of its factors' supports.
+
+We study the alternating pattern, which makes each level sparse on one side, key or query, and dense on the other, the
+sides swapped across levels. Softmax attention never zeroes a token and selects by relative weight. Alternation keeps
+that property, since every earlier token keeps a positive weight and a gradient. Each level's sparse side makes the
+large state affordable: a key or a read term touches only the product of its factors' supports. At two levels of width 256
+and four nonzeros per sparse level, that is 1,024 slots.
+A large state and sharp routing are then what separate tokens, and the exact zeros are there for cost. The kernels run
+chunked linear attention over the supports, and their work follows each token's support and not $N$, down to whole
+tensor-core tiles. Under alternation no read returns one token alone, though reads approach one as their dense factors
+peak. We train no model, so how well trained routing separates tokens is open
+(Section~\ref{sec:limitations}).
+
+Sparse State Expansion (SSE) \citep{sse2025} and direct access attention \citep{dennis2026directaccess} use
+Kronecker-factored addresses. Sparse Delta Memory (SDM), not Kanerva's sparse distributed memory
+\citep{kanerva1988sdm,bricken2021sdm}, grows a delta-rule state to $N$'s size with product keys and hard top-$k$
+\citep{cabannes2026sdm,yang2024deltanet,yang2024gdn}. Each of the three implements one fixed pattern and shares
+FSLA's idea in part. SDM's delta rule updates its state by reading it, which puts SDM outside FSLA's family, linear
+attention whose features are Kronecker products (Section~\ref{sec:related}). FSLA generalizes the factored map to any depth, each level and side
+dense or sparse, with reads of $G$ terms, and one set of tensor-core kernels runs every such pattern at 65,536
+slots. The framework makes new patterns realizable, among them alternation, which selects by relative weight as
+softmax attention does at a sparse map's cost, and a read of $G$ terms under one normalization.
+
+Section~\ref{sec:attention} sets out linear attention as a state of slots. Section~\ref{sec:recall} shows that reading
+$T$ tokens each alone needs $N \ge T$ and what such a dense state costs. Section~\ref{sec:fsla} defines FSLA,
+what one of its queries can weight and the alternating pattern, and Section~\ref{sec:kernels} gives its kernels.
+Section~\ref{sec:performance} times prefill and decode on a B200 at $N = T = 65{,}536$ against FlashAttention-4 and
+dense linear attention, with and without the projections, and Sections~\ref{sec:related} to~\ref{sec:conclusion} place
+FSLA among prior work and state its limits.

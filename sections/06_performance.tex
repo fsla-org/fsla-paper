@@ -1,0 +1,100 @@
+\section{Forward performance on B200}\label{sec:performance}
+
+On one B200 at the card's own clocks, FSLA's kernels run a state of 65,536 slots per head, and we compare their GPU
+time with FlashAttention-4's and dense linear attention's. GPU time is the device's time over a whole call, from before
+its first launch to after its last. Gaps between a call's launches thus count against it, for FSLA and its baselines
+alike. Decode is measured the same way, since a serving system runs its steps under CUDA graph capture, the standard
+there. Throughout, FSLA runs the alternating setting of Section~\ref{sec:alternation} with four heads of four read
+terms each, at value width $d_v = 64$ and chunks of
+\placeholder{$C$, the chunk size on B200} tokens. The matched
+configuration runs FlashAttention-4 (FA4) on 16 causal query heads over 16 key-value heads at batch 1, with the same $T$ and key width
+$d = 64$. It gives one FA4 query head to each of FSLA's 16 read terms, and FSLA's output is four heads wide where
+FA4's is 16. We time two scopes: attention-only, from projected keys, queries and values to the outputs, and with
+projections, which adds each method's input projection and omits its output projection. At the matched
+configuration that output projection is four times wider for FA4 than for FSLA, so omitting it favors FA4.
+
+FlashAttention-4, the latest of the FlashAttention kernels for softmax attention and our B200 baseline
+\citep{dao2022flashattention,dao2024flashattention2,shah2024flashattention3,zadouri2026flashattention4}, takes
+\result{fa4-onehead} on one causal head of $65{,}536$ tokens at $d = 64$. FlashAttention-2 takes \result{fa2-onehead}
+there. On 64 heads of one sequence, which fill the B200's 148 multiprocessors, FA4 takes \result{fa4-fill}.
+
+At $N = T = 65{,}536$, the state size Section~\ref{sec:recall}'s worst case requires, FSLA's end-to-end prefill takes
+\result{fsla-prefill-nl} in the alternating setting, where FA4 takes \result{fa4-matched} on the matched configuration.
+The prefill's numerator, normalizer and final state and its cross-chunk and within-chunk terms lie within the released
+tests' tolerances of the fp64 reference on the same operands (Section~\ref{sec:kernels}). The largest error is
+\result{reference-error-share} of its tolerance.
+
+With every level dense on both sides at $N = T$, dense linear attention's pattern, FSLA's prefill takes
+\result{dense-prefill}, against \result{fa4-matched} for FA4. At $N = T$ that pattern does about twice causal
+attention's work (Section~\ref{sec:recall}). The alternating setting's supports bring the prefill to
+\result{fsla-prefill-nl}.
+
+Alone, the cross-chunk kernel with its scheduling launch takes \result{cross-chunk-time} of the prefill's
+\result{fsla-prefill-nl} in the alternating setting. Its work follows its tokens' supports in whole tiles
+(Section~\ref{sec:kernels}).
+
+From $64 \times 64$ to $256 \times 256$ slots at a fixed number of nonzeros per sparse level, the prefill takes
+\result{prefill-n-small} and \result{prefill-n-large} and a decode step \result{decode-n-small} and
+\result{decode-n-large}, following the support sizes rather than $N$. The sweep spans two to four levels.
+
+In the alternating setting, the prefill's time at $N = 65{,}536$ grows linearly in $T$ from 16,384 to 262,144
+tokens, and FA4's grows quadratically (Figure~\ref{fig:linear-t}), as their work does (Section~\ref{sec:kernels}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}\begin{axis}[paper plot, xlabel={tokens $T$}, ylabel={prefill GPU time (ms)}]
+\resultplot[x=t, y=fsla]{prefill-by-t}; \addlegendentry{FSLA}
+\resultplot[x=t, y=fa4]{prefill-by-t}; \addlegendentry{FA4}
+\end{axis}\end{tikzpicture}
+\caption{Prefill time against the tokens $T$ at $N = 65{,}536$ on B200. FSLA's grows linearly in $T$ in the
+alternating setting and FA4's quadratically on the matched configuration.}\label{fig:linear-t}
+\end{figure}
+
+At $G = 1$, 4 and 16 read terms per head in the alternating setting, with four heads, FSLA's prefill takes
+\result{grouped-g1}, \result{grouped-g4} and \result{grouped-g16}. A head's $G$ terms all share its key, values and
+state, and each term adds only its query factors and its gain (Section~\ref{sec:kernels}).
+
+FA4 with grouped-query attention, four KV heads each shared by $G = 1$, 4 or 16 query heads, takes \result{fa4-gqa-g1},
+\result{fa4-gqa-g4} and \result{fa4-gqa-g16}: the control for FSLA's read of $G$ terms at four heads. Its query heads
+share a KV head as a head of FSLA's $G$ terms share its key, values and state
+\citep{ainslie2023gqa,shazeer2019mqa}, so both read $4G$ query terms against four heads' keys and values. Each of FA4's query heads still attends over every key, so its work grows with $G$.
+
+From a fresh state, the empty one, a decode step takes \result{decode-dense} with every level dense and
+\result{decode-sparse} in the alternating setting. From a continued state, one that already holds written tokens, it
+takes \result{decode-continued} in the alternating setting. FA4's step, one query against a cache of 65,535 keys and
+values with its projection, takes \result{fa4-decode}. FSLA's step reads and writes only the slots in its token's
+supports (Section~\ref{sec:kernels}).
+
+With each method's projection counted in its time, FSLA with its key and query feature projection takes
+\result{fsla-layer} on the matched configuration, and FA4 with its QKV projection \result{fa4-layer}. The feature
+projection is \result{fsla-projection-share} of FSLA's time, and on one head FA4 takes \result{fa4-onehead-layer}
+with its projection.
+
+The dense linear attention of the flash-linear-attention library (FLA) runs on B200 at a feature dimension $d_k$ up to
+\result{fla-largest-dk} \citep{yang2024fla}. At $d_k = 65{,}536$, this setting's $N$, it fails with an illegal memory
+access, attention-only and with projections. At its largest $d_k$ its attention alone takes \result{fla-op-largest}, and
+\result{fla-layer-largest} with projections, which for FLA includes its output projection.
+
+At the smallest feature dimension FLA's dense linear attention runs, $d_k$ of \result{fla-smallest-dk}, it takes
+\result{fla-op-smallest} attention-only and \result{fla-layer-smallest} with projections, where FSLA at $N = d_k$ takes
+\result{fsla-op-fla-smallest} and \result{fsla-layer-fla-smallest} \citep{yang2024fla}. At the largest, FSLA takes
+\result{fsla-op-fla-largest} and \result{fsla-layer-fla-largest}, against FLA's above (Figure~\ref{fig:fla-dense}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[paper plot, paper panel, name=op, xmode=log, ymode=log, log basis x=2, log basis y=2, xmin=32, xmax=131072,
+  xtick={64,256,1024,4096,16384,65536}, xticklabels={$2^{6}$,$2^{8}$,$2^{10}$,$2^{12}$,$2^{14}$,$2^{16}$}, log ticks with fixed point, ymin={1/4}, title={attention-only}, xlabel={feature dimension $d_k$},
+  ylabel={GPU time (ms)}, legend pos=north west]
+\resultplot[x=dk, y=ms]{fla-op-by-dk}; \addlegendentry{FLA}
+\resultplot[x=dk, y=ms]{fsla-op-by-dk}; \addlegendentry{FSLA}
+\end{axis}
+\begin{axis}[paper plot, paper panel, at={(op.outer south east)}, anchor=outer south west, xmode=log, ymode=log,
+  log basis x=2, log basis y=2, xmin=32, xmax=131072, xtick={64,256,1024,4096,16384,65536}, xticklabels={$2^{6}$,$2^{8}$,$2^{10}$,$2^{12}$,$2^{14}$,$2^{16}$},
+  log ticks with fixed point, ymin={1/2}, title={with projections}, xlabel={feature dimension $d_k$}]
+\resultplot[x=dk, y=ms]{fla-layer-by-dk};
+\resultplot[x=dk, y=ms]{fsla-layer-by-dk};
+\end{axis}
+\end{tikzpicture}
+\caption{GPU time on B200 against the feature dimension $d_k$, attention-only (left) and with projections (right), for
+FLA's dense linear attention and for FSLA at $N = d_k$. A cross on the horizontal axis marks the $d_k$ at which FLA's
+run fails.}\label{fig:fla-dense}
+\end{figure}

@@ -1,0 +1,129 @@
+\section{FSLA}\label{sec:fsla}
+
+\subsection{Factored keys and queries}\label{sec:factored}
+
+FSLA's key feature map is a Kronecker product of $D$ nonnegative factors, its levels, so each state slot is a tuple of
+one index per level. At two levels of width 4 the state has $4 \times 4$ slots. A key with factors $a$ and $b$ has the
+feature $a \otimes b$ and adds $a_i b_j \tilde v$ to slot $(i, j)$, so a key whose first factor is one-hot at entry 2
+writes row 2 alone. With $B_l$ the width of level $l$ and $k_{t,l} \in \R^{B_l}_{\ge 0}$ token $t$'s key factor there,
+\[
+  \phi(k_t) = \bigotimes_{l=1}^{D} k_{t,l}, \qquad N = \prod_l B_l, \qquad P = \sum_l B_l,
+\]
+where $P$ counts the projected outputs. The dimension grows with the product of the widths and the outputs with their
+sum: two levels of width 256 give $N = 65{,}536$ slots from $P = 512$ outputs.
+
+A head, one key, value and state per token, has one read, whose query feature map is a sum of $G$ Kronecker products
+normalized once:
+\[
+  \psi_{t,g} = \bigotimes_l q_{t,g,l}, \qquad \phi(q_t) = \sum_{g=1}^{G} r_{t,g}\, \psi_{t,g}.
+\]
+Read term $g$ has factors $q_{t,g,l}$ of its own and a nonnegative gain $r_{t,g}$. With no decay and a zero initial
+state, an FSLA head is then normalized linear attention at feature dimension $N$ under these maps
+(Appendix~\ref{app:proof-kronecker}):
+\[
+  S_t = S_{t-1} + \phi(k_t)\, \tilde v_t^{\top}, \qquad (\mathrm{num}_t,\ \mathrm{den}_t) = \phi(q_t)^{\top} S_t,
+  \qquad y_t = \frac{\mathrm{num}_t}{\mathrm{den}_t + \varepsilon}.
+\]
+
+Each Kronecker factor of a key or query feature is a nonnegative activation of a linear projection, chosen per level
+and per side. We implement softmax, which is dense, and entmax, which can produce exact zeros
+\citep{martins2016sparsemax,peters2019sparse}. Entmax is a family with a parameter $\alpha$, softmax at $\alpha = 1$ and
+sparsemax at $\alpha = 2$, and we use $\alpha = 3/2$. A vector's support is its set of nonzero entries. A factor is dense when
+its support is full, however peaked its weights, and sparse when it has exact zeros. A key writes, and a read term
+reads, only the slots in its support, which combines one support per level.
+
+A within-chunk pair's weight costs about $GP$ multiply-adds, not the $N$ of a dense map, since it is a sum over read
+terms of one inner product per level:
+\[
+  \phi(q_t)^{\top} \phi(k_j) = \sum_{g=1}^{G} r_{t,g} \prod_l \langle q_{t,g,l}, k_{j,l} \rangle.
+\]
+The pair's value term costs $d_v + 1$ more, as in any linear attention (Appendix~\ref{app:proof-kron-inner}). At
+$G = 4$ and $P = 512$ a weight takes 2,048 multiply-adds, where softmax attention at $d = 64$ takes 64.
+
+FSLA makes large states affordable, since a Kronecker-factored feature map reaches $N$ features from a few projected
+outputs per key and per query term. Its kernels' work follows each token's support, not $N$, down to a minimum set by
+the fixed tile sizes of tensor-core steps along each axis. The key projects $P$ outputs and each read term $P$ of its own.
+A key touches $\prod_l |\supp k_{t,l}|$ slots and a read term $\prod_l |\supp q_{t,g,l}|$, which is $N$ only when that
+side is dense at every level (Section~\ref{sec:kernels}).
+
+\subsection{What one query can weight}\label{sec:reach}
+
+The support of a Kronecker product is the product of its factors' supports, and nonnegative factors reach a
+nonnegative weighting of the state slots if and only if it is one outer product. On the $4 \times 4$ state a read term
+with factors $a$ and $b$ weights slot $(i, j)$ by $a_i b_j$, the outer product $a b^{\top}$. A term whose factors can be
+one-hot reaches any single slot, as $e_3 \otimes e_2$ reaches slot $(3, 2)$. Two keys sparse at the first level,
+$e_1 \otimes b$ and $e_2 \otimes b'$, write rows 1 and 2 and stay apart, while a term whose second factor is $e_1$
+reads column 1 and so reads both. Factors that touch slots $(1,1)$ and $(2,2)$ also touch $(1,2)$ and $(2,1)$, so one
+term never reads the two diagonal slots alone (Appendix~\ref{app:proof-radix}).
+
+A read of $G$ terms summed before one normalization weights the state slots by a sum of $G$ outer products, so a larger
+$G$ lets one read reach more weightings. The two terms $e_1 \otimes e_1$ and $e_2 \otimes e_2$ read slots $(1,1)$ and
+$(2,2)$ alone, which one term cannot.
+\begin{proposition}\label{prop:rank-g}
+A read of $G \ge 2$ terms weights the state slots by a sum of $G$ outer products, reaching weightings one term
+cannot, and weights each term by the total weight that term finds in the state, which no fixed mix of separately
+normalized query heads reproduces.
+\end{proposition}
+Grouped-query and multi-query attention normalize their query heads one by one and mix them this way
+\citep{ainslie2023gqa,shazeer2019mqa}.
+In FSLA's read, term
+$g$ counts in proportion to its gain times the total weight $\mathrm{den}_{t,g}$ it reads, with weight $r_{t,g}\,
+\mathrm{den}_{t,g} / (\sum_h r_{t,h}\, \mathrm{den}_{t,h} + \varepsilon)$ (Appendix~\ref{app:proof-rank-g-read} and Lemma~\ref{app:grouped}).
+
+\subsection{Sparsity patterns}\label{sec:patterns}
+
+A sparsity pattern makes each level's key and query factors dense or sparse, and a term then cuts a token only at a
+level sparse on both sides. This holds since a pair's weight in one read term is the product of its per-level
+overlaps. A level with a
+dense side gives every pair a positive overlap, and a level sparse on both sides gives zero where the key's and the
+query's supports miss. With $G$ terms, a token is cut only when every term of positive gain cuts it. A clean read of a token
+gives it a positive weight and every other written token zero. A sparsity pattern guarantees every pair $j \le t$ a
+positive weight if and only if every level has a dense side. A clean read of one token among several written ones
+needs a level sparse on both sides, so no pattern does both (Appendix~\ref{app:proof-pattern-dichotomy}). Other sparse
+designs give their selection a gradient by other means, entmax in place of top-$k$ \citep{huang2026dashattention} or a
+dense default output for each unselected expert \citep{panda2025defaultmoe}. Dense linear
+attention is dense on both sides at every level. An alternating pattern is sparse on one side and dense on the other at
+each level, the sides swapped across levels. A single level sparse on the key's side and dense on the query's has the
+access pattern of a memory of sparse writes and dense reads over all its slots \citep{chen2026writewhatmatters}. That
+memory's read is a softmax over its slots' contents, which reads the state.
+
+\subsection{Alternation}\label{sec:alternation}
+
+Softmax attention selects by relative weight, never by exact zeros, and the alternating patterns we study keep that
+property, giving every earlier token a positive weight. Each level's sparse side makes a large state affordable. No
+read is clean, and a read nears one as its dense factors peak. Under alternation every level has a dense side, so every
+pair of a query and a key written at or before it keeps a positive weight. That weight's gradient through a level's
+dense logits is nonzero wherever the other side's factor there is not constant. The logits off a sparse level's support get no
+gradient, as under any sparse activation, and the dense side plays the part a shared expert plays beside sparse
+routing, inside the feature map (Section~\ref{sec:related}). Each side spans full width only at its dense levels. At
+two levels of width 256 with four nonzeros per sparse level, a key or a read term thus touches at most 1,024 of the
+65,536 slots (Figure~\ref{fig:alternation}, Appendix~\ref{app:proof-alt-cost}). A peaked dense factor puts weights
+near zero on all but a few entries. Tokens are thus told apart by the state's size and by routing sharp enough to peak,
+as in softmax attention, and the exact zeros make the size affordable.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.4cm, y=0.4cm, font=\footnotesize]
+  \fill[okvermillion!30] (0,0) rectangle (8,1);
+  \fill[okblue!70] (2,1) rectangle (3,2);
+  \fill[okblue!70] (5,1) rectangle (6,2);
+  \draw[black!30, step=1] (0,0) grid (8,2);
+  \node[left] at (0,1.5) {key};
+  \node[left] at (0,0.5) {query};
+  \node[right] at (8,1.5) {sparse};
+  \node[right] at (8,0.5) {dense};
+  \node at (4,2.6) {first level};
+  \begin{scope}[shift={(14,0)}]
+    \fill[okblue!30] (0,1) rectangle (8,2);
+    \fill[okvermillion!70] (1,0) rectangle (2,1);
+    \fill[okvermillion!70] (6,0) rectangle (7,1);
+    \draw[black!30, step=1] (0,0) grid (8,2);
+    \node[right] at (8,1.5) {dense};
+    \node[right] at (8,0.5) {sparse};
+    \node at (4,2.6) {second level};
+  \end{scope}
+\end{tikzpicture}
+\caption{Alternation's swapped sides. At each level one side's factor is dense (light: every entry positive) and the
+other's is sparse (dark: a few nonzero entries), and the sides swap across levels. Every level thus has a dense side,
+which keeps each pair's overlap positive and gives it a gradient path, and a side is full width only at its dense
+level.}\label{fig:alternation}
+\end{figure}
