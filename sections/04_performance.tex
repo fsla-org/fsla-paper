@@ -1,0 +1,53 @@
+\section{Evaluation on B200}\label{sec:performance}
+
+\TODO{Specify inputs, timing boundaries and whether prefill saves the final state.}
+
+\subsection{Prefill at matched state sizes}
+
+\TODO{Compare alternating and dense FSLA with dense linear attention at matched state sizes.}
+
+\subsection{Prefill with grouped queries}
+
+Our softmax baseline uses FlashAttention-4 (FA4) on B200 \citep{zadouri2026flashattention4}.
+With grouped-query attention (GQA), several query heads can share a key-value
+(KV) head \citep{ainslie2023gqa}. FA4 returns a separately normalized vector
+per query head, so its output widens with the query count (Table~\ref{tab:gqa}).
+FSLA combines all read terms into one vector per state.
+
+\begin{table}[H]\centering
+\caption{FA4 prefill on B200 for 65,536 tokens at head width 64.
+Times exclude projections.}\label{tab:gqa}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+KV heads & Query heads & Output width & Prefill time\\
+\midrule
+4 & 4 & 256 & \result{fa4-gqa-g1}\\
+4 & 16 & 1,024 & \result{fa4-gqa-g4}\\
+4 & 64 & 4,096 & \result{fa4-gqa-g16}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\TODO{Add matched FSLA timings and compare output widths and projection costs.}
+
+\subsection{Generality across configurations}
+
+\TODO{Report tested configurations, observed supports and which runs share input samples.}
+
+\subsection{Scaling the prompt}
+
+\TODO{Plot complete prefill time against prompt length, including all segments.}
+
+\subsection{Decode latency and memory}
+
+At $d=d_v=64$, a bf16 KV cache grows by $2(d+d_v)=256$ bytes per token per
+KV head. One FSLA head with 65,536 allocated slots occupies the same space as
+$65{,}536\cdot200/256=51{,}200$ cached tokens. Quantizing the keys and values
+moves this crossover to longer prefixes
+\citep{liu2024kivi,hooper2024kvquant}.
+
+\TODO{Compare single-token latency at matched prefix lengths.}
+
+\subsection{Numerical validation}
+
+\TODO{Report errors against the reference and distinguish rounding from kernel error.}

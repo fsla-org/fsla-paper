@@ -1,0 +1,20 @@
+\section{Additional benchmark details}\label{app:benchmarks}
+
+\subsection{Input projection cost}
+
+\TODO{Add projected prefill times across hidden widths.}
+
+\subsection{Dense linear attention with one head}\label{app:fla}
+
+We tested the flash-linear-attention library (FLA) \citep{yang2024fla} on
+B200 with one head and a fixed prompt of 65,536 tokens. The operator run
+used unnormalized linear attention. The layer run used a hidden width of
+256 and included input and output projections, an $\mathrm{ELU}+1$ feature
+map and normalization.
+
+The largest feature dimension that completed prefill in both runs was
+\result{fla-largest-dk}.
+At $d_k=65{,}536$, both reported an illegal memory access during Triton
+autotuning. The failure applies to these configurations.
+
+\TODO{Insert the one-head timings with separate labels for the two configurations.}

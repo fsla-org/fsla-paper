@@ -1,0 +1,14 @@
+\section{Limitations and conclusion}\label{sec:limitations}
+
+Our benchmarks measure forward computation on one B200 with synthetic
+inputs at value width 64. Training also requires backpropagation, and
+learned routing may spread the same number of active slots across more
+tiles, increasing the cost of a read.
+
+Testing whether a few read terms suffice requires measuring retrieval in
+trained models across state sizes and term counts. Even when a read overlaps
+every write, a relevant token can receive arbitrarily little weight.
+Rounding can reduce that weight to zero, an effect a reference using the
+same rounded inputs cannot detect.
+
+\TODO{Conclude with the measured cost of large states and the configurations that support it.}

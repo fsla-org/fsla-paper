@@ -1,0 +1,15 @@
+\section{Related work}\label{sec:related}
+
+Raven \citep{afzal2026raven} and \citet{chen2026writewhatmatters} combine
+sparse writes with dense reads. Sparse Delta Memory uses product keys to
+select slots for both operations \citep{cabannes2026sdm}. A read interacts
+directly with a write only where their selected slots overlap.
+
+RAM-Net keeps the $K$ highest-weight slots under a product of softmax
+distributions \citep{xiao2026ramnet}. FSLA can select rows and columns
+independently and use all their intersections.
+
+Sparse State Expansion always selects a shared partition to stabilize
+training \citep{sse2025}. In FSLA, alternating sparsity guarantees overlap
+with every preceding write in exact arithmetic without reserving a shared
+partition.

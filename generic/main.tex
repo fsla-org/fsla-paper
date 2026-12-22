@@ -1,0 +1,134 @@
+\documentclass{article}
+
+\newif\ifreview
+\reviewtrue
+
+\usepackage{arxiv}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage[section]{placeins}
+\usepackage{array}      % >{\raggedright} column specs in the manifest table
+\usepackage{booktabs}
+\usepackage{multirow}   % Table: two uses of the feature map
+\usepackage{graphicx}   % \rotatebox in comparison tables
+\usepackage{float}      % [H] to pin tables/figures exactly where defined (no floating)
+\raggedbottom           % with pinned [H] floats, don't stretch glue to fill pages; keep spacing uniform
+\graphicspath{{../figures/}{figures/}}  % data figures (relative to generic/ build cwd)
+\usepackage{xcolor}     % \color in \TODO
+\usepackage{pgfplots}   % self-contained crossover plot (loads tikz)
+\pgfplotsset{compat=1.16}  % conservative: works across texlive versions
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okvermillion}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okpurple}{HTML}{CC79A7}\definecolor{okorange}{HTML}{E69F00}\definecolor{oksky}{HTML}{56B4E9}
+\pgfplotscreateplotcyclelist{paper}{{okblue,mark=*},{okvermillion,mark=square*},{okgreen,mark=triangle*},{okpurple,mark=diamond*},{okorange,mark=pentagon*},{oksky,mark=o}}
+\pgfplotsset{paper plot/.style={width=0.94\linewidth, height=0.6\linewidth, cycle list name=paper, axis lines=left,
+  tick align=outside, tick style={black!60}, every axis plot/.append style={thick, mark size=1.6pt},
+  label style={font=\small}, tick label style={font=\footnotesize}, legend style={draw=none, font=\footnotesize},
+  major grid style={black!12}, clip mode=individual},
+  paper panel/.style={width=0.46\linewidth, height=0.42\linewidth}}
+\usepackage{pgfplotstable}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds, calc, shapes.misc}  % architecture diagram; the failure mark's cross
+\tikzset{paper failure/.style={cross out, draw, thick, minimum size=5pt, inner sep=0pt}}
+
+\usepackage{natbib}
+\usepackage{url}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,71,171}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,   % \ref, \eqref, section/table links
+  citecolor=linkblue,   % \citep, \citet
+  urlcolor=linkblue,    % \url
+  pdftitle={Factored Sparse Linear Attention: Efficient Access to Large Recurrent States}
+}
+
+\ifreview
+  \renewcommand{\headeright}{Under review}
+  \renewcommand{\undertitle}{Under review}
+\else
+  \usepackage{draftwatermark}
+  \SetWatermarkText{Preprint}
+  \SetWatermarkScale{1}
+  \SetWatermarkColor[gray]{0.92}
+\fi
+
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\entmaxop}{\mathrm{entmax}}
+\long\def\TODO#1{{\color{red!75!black}\textbf{[TODO} #1\textbf{]}}}
+\long\def\placeholder#1{{\color{red!75!black}\textbf{[TODO]}}}
+\newcommand{\sweepfigure}[2]{%
+  \ifcsname paper@pending@#1\endcsname
+    {\color{red!75!black}\textbf{[TODO} Add measured series.\textbf{]}}%
+  \else #2\unskip\fi}
+
+\input{numbers}
+
+\title{Factored Sparse Linear Attention: Efficient Access to Large Recurrent States}
+\renewcommand{\shorttitle}{Factored Sparse Linear Attention}
+
+\ifreview
+  \author{Anonymous Author(s)}
+\else
+  \author{%
+    Blake Bottum\\
+    Independent Researcher\\
+    \texttt{blakebottum.research@gmail.com}%
+  }
+\fi
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+In dense linear attention, every token reads and updates the entire recurrent
+state. Factored Sparse Linear Attention (FSLA) arranges the state as a grid
+and projects one vector of weights per dimension. A key can write to a few
+full rows and a query can read a few full columns. Each column intersects
+every written row, so each earlier token receives positive attention weight
+in exact arithmetic. On a GPU, a layout that groups the slots of a row
+together can scatter the slots of a column across memory. This makes the
+cost of sparse access depend on how the kernel organizes both operations.
+
+\TODO{Summarize the validated kernel design, coverage and prefill time.}
+
+\end{abstract}
+
+\keywords{linear attention \and recurrent memory \and sparse routing \and associative recall \and efficient transformers}
+
+\input{../sections/01_introduction}
+\input{../sections/02_attention}
+\input{../sections/03_kernels}
+\input{../sections/04_performance}
+\input{../sections/05_related}
+\input{../sections/06_limitations}
+
+\ifreview\else
+  \section*{Acknowledgments}
+  The author thanks Weigao Sun for early feedback on the idea and for his
+  encouragement in pursuing it. Compute for this work was supported in part by
+  a credit grant from CloudRift (\url{https://cloudrift.ai}).
+\fi
+
+\section*{Use of AI tools}
+The framework, the design decisions and the claims are the author's. AI assistants
+(Claude, Codex, Gemini) helped write and edit the text, draft and check the proofs, and write and test the kernel code.
+Reported measurements come from stored benchmark records.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{../sections/07_benchmarks}
+
+\end{document}

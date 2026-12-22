@@ -1,0 +1,57 @@
+\makeatletter
+\newcommand{\result}[1]{\@ifundefined{paper@result@#1}{\PackageError{numbers}{no result #1}{}}{\csname paper@result@#1\endcsname}}
+\pgfkeys{/paper/resultplot/.is family, /paper/resultplot/.unknown/.code={}, /paper/resultplot/x/.store in=\paper@x}
+\newcommand{\resultplot}[2][]{\def\paper@x{}\pgfkeys{/paper/resultplot/.cd,#1}%
+  \expandafter\let\expandafter\paper@marks\csname paper@failed@#2@\paper@x\endcsname
+  \ifx\paper@marks\relax\else\expandafter\paper@after\expandafter{\paper@marks}{#2}\fi
+  \expandafter\paper@resultplot\csname paper@table@#2\endcsname{#1}{#2}}
+\newcommand{\paper@after}[2]{\pgfplotsset{after end axis/.append code={\def\paper@failcolor{paper@series@#2}#1}}}
+\newcommand{\paper@failure}[1]{\node[paper failure, draw=\paper@failcolor] at ({axis cs:#1,1} |- {rel axis cs:0,0}) {};}
+\newcommand{\paper@resultplot}[3]{\addplot+[/tikz/execute at begin scope={\xglobal\colorlet{paper@series@#3}{.}}] table[#2] {#1}}
+\newcommand{\paper@readtable}[2]{\expandafter\paper@readtable@\csname paper@table@#1\endcsname{#2}}
+\newcommand{\paper@readtable@}[2]{\pgfplotstableread[row sep=\\]{#2}#1}
+\expandafter\def\csname paper@result@cross-chunk-time\endcsname{\placeholder{cross-chunk-time}}
+\expandafter\def\csname paper@result@decode-continued\endcsname{\placeholder{decode-continued}}
+\expandafter\def\csname paper@result@dense-prefill\endcsname{\placeholder{dense-prefill}}
+\expandafter\def\csname paper@result@depth-three\endcsname{\placeholder{depth-three}}
+\expandafter\def\csname paper@result@depth-three-op\endcsname{\placeholder{depth-three-op}}
+\expandafter\def\csname paper@result@depth-two\endcsname{\placeholder{depth-two}}
+\expandafter\def\csname paper@result@depth-two-op\endcsname{\placeholder{depth-two-op}}
+\expandafter\def\csname paper@result@fa2-onehead\endcsname{2.181\,ms}
+\expandafter\def\csname paper@result@fa4-decode\endcsname{\placeholder{fa4-decode}}
+\expandafter\def\csname paper@result@fa4-fill\endcsname{39.387\,ms}
+\expandafter\def\csname paper@result@fa4-gqa-g1\endcsname{2.629\,ms}
+\expandafter\def\csname paper@result@fa4-gqa-g16\endcsname{39.341\,ms}
+\expandafter\def\csname paper@result@fa4-gqa-g4\endcsname{9.927\,ms}
+\expandafter\def\csname paper@result@fa4-layer\endcsname{\placeholder{fa4-layer}}
+\expandafter\def\csname paper@result@fa4-layer-independent-h256\endcsname{10.519\,ms}
+\expandafter\def\csname paper@result@fa4-mha-h16\endcsname{9.960\,ms}
+\expandafter\def\csname paper@result@fa4-onehead\endcsname{0.789\,ms}
+\expandafter\def\csname paper@result@fa4-onehead-layer\endcsname{0.826\,ms}
+\expandafter\def\csname paper@result@fla-largest-dk\endcsname{32,768}
+\expandafter\def\csname paper@result@fla-layer-largest\endcsname{20.618\,ms}
+\expandafter\def\csname paper@result@fla-layer-smallest\endcsname{1.298\,ms}
+\expandafter\def\csname paper@result@fla-op-largest\endcsname{3.482\,ms}
+\expandafter\def\csname paper@result@fla-op-smallest\endcsname{0.469\,ms}
+\expandafter\def\csname paper@result@fla-smallest-dk\endcsname{64}
+\expandafter\def\csname paper@result@fsla-layer\endcsname{\placeholder{fsla-layer}}
+\expandafter\def\csname paper@result@fsla-prefill-nl\endcsname{\placeholder{fsla-prefill-nl}}
+\expandafter\def\csname paper@result@fsla-projection-share\endcsname{\placeholder{fsla-projection-share}}
+\expandafter\def\csname paper@result@grouped-g1\endcsname{\placeholder{grouped-g1}}
+\expandafter\def\csname paper@result@grouped-g16\endcsname{\placeholder{grouped-g16}}
+\expandafter\def\csname paper@result@reference-error-share\endcsname{\placeholder{reference-error-share}}
+\paper@readtable{fla-layer-by-dk}{dk ms\\32768.0 20.617599487304688\\16384.0 10.895263671875\\8192.0 6.121888160705566\\4096.0 3.643455982208252\\2048.0 2.5783040523529053\\1024.0 2.05132794380188\\512.0 1.7606719732284546\\256.0 1.5795520544052124\\128.0 1.3456640243530273\\64.0 1.2983360290527344\\}
+\expandafter\def\csname paper@failed@fla-layer-by-dk@dk\endcsname{\paper@failure{65536.0}}
+\paper@readtable{fla-op-by-dk}{dk ms\\32768.0 3.4815359115600586\\16384.0 1.875167965888977\\8192.0 1.1202239990234375\\4096.0 0.7894399762153625\\2048.0 0.6250560283660889\\1024.0 0.5502079725265503\\512.0 0.5139520168304443\\256.0 0.4875200092792511\\128.0 0.477183997631073\\64.0 0.4691520035266876\\}
+\expandafter\def\csname paper@failed@fla-op-by-dk@dk\endcsname{\paper@failure{65536.0}}
+\expandafter\def\csname paper@pending@latency-by-prefix\endcsname{}
+\paper@readtable{latency-by-prefix}{prefix fsla fa4\\}
+\expandafter\def\csname paper@pending@prefill-by-hidden\endcsname{}
+\paper@readtable{prefill-by-hidden}{hidden fsla fa4\\}
+\expandafter\def\csname paper@pending@prefill-by-t\endcsname{}
+\paper@readtable{prefill-by-t}{t fsla fa4\\}
+\expandafter\def\csname paper@pending@prefill-projected-by-t\endcsname{}
+\paper@readtable{prefill-projected-by-t}{t fsla fa4\\}
+\expandafter\def\csname paper@pending@state-by-n\endcsname{}
+\paper@readtable{state-by-n}{n fsla dense fla\\}
+\makeatother

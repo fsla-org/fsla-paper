@@ -1,0 +1,55 @@
+\section{Introduction}\label{sec:introduction}
+
+In additive linear attention, each memory slot stores a weighted sum of past
+values \citep{katharopoulos2020}. Once two tokens have written to a slot,
+their relative weights there are fixed. A query can favor one over the other
+by reading a different mixture from another slot.
+
+Increasing the number of slots can improve retrieval. Sparse State Expansion
+reports higher recall with more partitions when each token selects a fixed
+fraction of the routed partitions \citep{sse2025}. RAM-Net generally
+improves on associative recall as the slot
+count grows at fixed factorization order \citep{xiao2026ramnet}. In a dense
+recurrence, each extra slot also adds a read and a write per token.
+
+Sparse reads and writes can reduce this cost, but a query can miss every
+slot an earlier token wrote to. Factored Sparse Linear Attention (FSLA)
+can avoid such misses by writing rows and reading columns
+(Figure~\ref{fig:tradeoff}).
+
+On a $256\times256$ grid, a key assigns 256 row weights and 256 column
+weights. With four nonzero row weights and all column weights positive,
+it writes to 1,024 of the 65,536 slots. A query that reads four full
+columns also accesses 1,024 slots and intersects every written row.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.56cm,y=0.56cm,font=\small]
+\foreach \off/\titletext in {0/{Two token writes},8/{Single-column read},16/{Contributing slots}}{
+  \node at (\off+2,4.65) {\titletext};
+  \draw[step=1,black!28] (\off,0) grid (\off+4,4);
+}
+\foreach \off in {0,16}{
+  \fill[okblue!38] (\off,2) rectangle (\off+4,3);
+  \fill[okgreen!38] (\off,0) rectangle (\off+4,1);
+  \draw[step=1,black!28] (\off,0) grid (\off+4,4);
+}
+\foreach \off in {8,16}{
+  \draw[okvermillion,line width=1.2pt] (\off+1,0) rectangle (\off+2,4);
+}
+\node[left,okblue] at (0,2.5) {$i$};
+\node[left,okgreen!65!black] at (0,0.5) {$j$};
+\draw[-{Stealth},black!60] (5,2) -- (7,2);
+\draw[-{Stealth},black!60] (13,2) -- (15,2);
+\fill[okblue] (17.5,2.5) circle (0.21);
+\fill[okgreen!70!black] (17.5,0.5) circle (0.21);
+\end{tikzpicture}
+\caption{In this smaller example, tokens $i$ and $j$ each write one row.
+The query reads one column and reaches both tokens at the marked slots.}\label{fig:tradeoff}
+\end{figure}
+
+The GPU processes tiles of slots, so the cost of accessing those 1,024 slots
+depends on how many tiles they span. A layout that packs each row into a few
+tiles can spread a column across many, making reads expensive even when
+writes are cheap.
+
+\TODO{Explain the kernel contribution and report the measured cost against both baselines.}

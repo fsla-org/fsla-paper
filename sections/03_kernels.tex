@@ -1,0 +1,75 @@
+\section{Kernel design for B200}\label{sec:kernels}
+
+\subsection{Parallel prompt processing (prefill)}
+
+We use the chunkwise formulation of linear attention \citep{yang2024gla}
+to process queries in parallel within chunks of $C$ tokens. All queries in a
+chunk starting at $s$ share the state $S_{s-1}$ accumulated before the chunk.
+
+Expanding the recurrence from $s$ through $t$ splits the read into two sums,
+\[
+ \phi(q_t)^\top S_t =
+ \underbrace{\phi(q_t)^\top S_{s-1}}_{\text{earlier chunks}}+
+ \underbrace{\sum_{j=s}^t \kappa_{tj}\,\tilde v_j^\top}_{\text{current chunk}} .
+\]
+The last channel of $\tilde v_j$ is one, so the same split applies to the
+normalizer. Adding both contributions before dividing gives the sequential
+output for any chunk size in exact arithmetic.
+
+Each query reads the stored state for earlier chunks and scores keys
+in its own chunk directly from their factors. Switching from $256^2$ to
+$16^4$ reduces the factor dot products from 512 to 64 multiply-adds per
+pair per term before padding. With four active entries on every other
+axis and full support on the rest, the same change quadruples the number
+of active slots per write.
+
+\TODO{Verify the launch sequence and shared reduction, then add the prefill diagram.}
+
+\subsection{Projection and tile selection}
+
+With one write and $G$ independently projected read terms, a head projects
+$(G+1)P$ factor logits per token. A gain for each product and a value of
+width $d_v$ bring the total to $(G+1)(P+1)+d_v$ outputs per head.
+
+Four active slots can occupy one tile or span four. When the GPU processes
+a group of tokens together, it can skip the arithmetic for a tile if the
+routing mask excludes every slot in it for every token in the group.
+
+\TODO{Describe how the projection and scheduling kernels select active tiles.}
+
+\subsection{State ownership across chunks}
+
+\TODO{Document the state layout and data transfers between thread blocks.}
+
+\subsection{Scoring pairs within a chunk}
+
+Each query scores at most $C$ keys directly. The level dot products require
+$GP$ multiply-adds per pair before hardware padding. At fixed chunk size,
+state size, factor widths, head count and $G$, total prefill work grows
+linearly with sequence length.
+
+\TODO{Specify runtime parameters, tile assignment and term grouping.}
+
+\subsection{Segments and persistent storage}
+
+\TODO{Describe the segment boundaries and workspace bound.}
+
+At value width 64, each slot stores 64 three-byte mantissas, two shared
+exponent bytes, an fp32 normalizer and two padding bytes, totaling 200 bytes.
+
+\subsection{Single-token decode}
+
+Outside the union of the key and read term supports, the key adds zero
+and every term assigns zero weight. The sum of the support sizes therefore
+bounds the number of distinct active slots, regardless of prefix length.
+The GPU may process additional slots in the same tiles.
+
+\TODO{Describe the verified decode path for a populated state.}
+
+\subsection{Finite precision}\label{sec:precision}
+
+Scaling a factor to a maximum of 255 and rounding to the nearest unsigned
+eight-bit integer (u8) maps entries below $1/510$ of the original maximum to zero.
+A term loses its entire score if rounding removes the overlap at any level.
+
+\TODO{Confirm operand types, scaling and accumulator precision for each kernel.}

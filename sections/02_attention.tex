@@ -1,0 +1,183 @@
+\section{Factored Sparse Linear Attention}\label{sec:attention}\label{sec:fsla}
+
+\subsection{Linear attention}
+
+Following the kernel formulation of attention \citep{tsai2019}, we assign a
+nonnegative score $\kappa(q_t,k_j)$ to each key $k_j$ in the causal prefix.
+For values $v_j$ of width $d_v$ and an additive offset $\varepsilon$, the output is
+\[
+ y_t=\frac{\sum_{j\le t}\kappa(q_t,k_j)v_j}
+           {\sum_{j\le t}\kappa(q_t,k_j)+\varepsilon}.
+\]
+Scaled dot-product attention \citep{vaswani2017} corresponds to
+$\kappa(q,k)=\exp(q^\top k/\sqrt d)$ and $\varepsilon=0$ for keys of width $d$.
+A token can dominate the output even when every score is positive.
+
+Linear attention uses a feature map $\phi$ of dimension $N$ to express the score as
+$\kappa(q,k)=\phi(q)^\top\phi(k)$ \citep{katharopoulos2020}. The inner product allows a head
+to accumulate past values before applying the query. With augmented values
+$\tilde v_t=(v_t,1)$ and initial state $S_0=0$, the update and read are
+\[
+  S_t=S_{t-1}+\phi(k_t)\tilde v_t^\top,\qquad
+  (\mathrm{num}_t,\mathrm{den}_t)=\phi(q_t)^\top S_t,\qquad
+  y_t=\frac{\mathrm{num}_t}{\mathrm{den}_t+\varepsilon}.
+\]
+Each of the $N$ rows of $S_t$ is a slot. Its first $d_v$ channels hold a weighted sum of
+values and its last channel holds the sum of their weights. We take $\varepsilon>0$ so
+that a query can read empty slots. We assume exact arithmetic and nonnegative features
+unless stated otherwise.
+
+If two tokens write to a slot in a $3:1$ ratio, any positive query weight
+on that slot preserves the ratio. Changing their relative contributions
+requires reading slots where the proportions differ. The number of slots
+limits how many mixtures a head can store. The query feature map determines
+how it can combine them.
+
+A dense head reads and updates $N(d_v+1)$ entries per token. Factorization
+reduces the number of weights FSLA projects. Sparsity can reduce the number
+of slots with nonzero weight.
+
+\subsection{Factored addresses}\label{sec:factored}
+
+Reshaping the $N$ slots into a $B_1\times B_2$ grid places one row of $S_t$
+in each grid cell. A key assigns nonnegative weights $a$ to rows and $b$ to
+columns. The update to cell $(u,v)$ is $a_u b_v\tilde v_t^\top$. Flattening
+the outer product $ab^\top$ gives the key feature vector $a\otimes b$.
+
+In $D$ dimensions, the key projects one vector of logits per dimension, or
+level. Level $l$ has width $B_l$ and produces a factor $k_{t,l}$. Each key
+and query factor is nonnegative with at least one positive entry. The number
+of slots $N$ grows as the product of the widths, while the number of factor
+logits $P$ per address grows as their sum,
+\[
+  \phi(k_t)=\bigotimes_{l=1}^{D} k_{t,l},\qquad
+  N=\prod_{l=1}^{D}B_l,\qquad P=\sum_{l=1}^{D}B_l .
+\]
+For 65,536 slots, $P$ falls from 512 on a $256^2$ grid to 128 on a
+$32\times64\times32$ grid and 64 on a $16^4$ grid. We absorb the positive
+write gain into $k_{t,1}$. It defaults to one unless projected separately.
+
+For a query with factors $q_{t,l}$, we can compute its score against a key
+directly from the factors. Summing over the slot indices independently gives
+\[
+  \left(\bigotimes_l q_{t,l}\right)^\top\phi(k_j)
+  =\sum_{n_1,\ldots,n_D}\prod_l q_{t,l}[n_l]\,k_{j,l}[n_l]
+  =\prod_l\langle q_{t,l},k_{j,l}\rangle .
+\]
+The dot products use $P$ entries on each side, even when the state has $N$ slots.
+
+\subsection{Sparse state access}\label{sec:patterns}
+
+A short projection can still assign positive weight to every slot. A
+factor is dense if all its entries are positive, however concentrated the
+weights are. At each level, FSLA can allow zeros in the key factor, the
+query factor or both.
+
+The support of a factor is the set of indices with nonzero weights. A slot
+has positive weight if and only if each index lies in its factor's support.
+The number of active slots is therefore the product of the support sizes,
+\[
+ |\supp\phi(k_t)|=\prod_l|\supp k_{t,l}|,\qquad
+ \left|\supp\left(\bigotimes_l q_{t,l}\right)\right|=\prod_l|\supp q_{t,l}|.
+\]
+
+On a $16^4$ grid with four active entries on two axes and all entries active
+on the other two, a key assigns positive weight to $4^2\cdot16^2=4{,}096$
+slots. How much work the GPU can skip depends on how those slots fall
+into tiles (Section~\ref{sec:kernels}).
+
+\subsection{Alternating sparsity}\label{sec:alternation}
+
+Disjoint supports at any level give a key zero weight. Keeping one side
+dense at each level guarantees overlap. Alternating the dense side across
+levels lets both reads and writes be sparse.
+
+In Figure~\ref{fig:tradeoff}, token $j$ writes to row $u_j$ with column weights
+$b_j$, and the query at $t$ reads column $c_t$ with row weights $a_t$.
+Writing $e_i$ for the $i$-th basis vector, the score at their intersection is
+\[
+ \underbrace{(a_t\otimes e_{c_t})^\top}_{\text{read a column}}\,
+ \underbrace{(e_{u_j}\otimes b_j)}_{\text{write a row}}
+   =\underbrace{a_t[u_j]}_{\text{query weight on the row}}\,
+    \underbrace{b_j[c_t]}_{\text{key weight on the column}} .
+\]
+The product is positive in exact arithmetic. Quantization can erase this
+overlap (Section~\ref{sec:precision}).
+
+Two keys written to the same row share the query's row weight. If they
+favor different columns, switching columns can still reverse which token
+dominates the read.
+
+We use softmax for dense factors and entmax with $\alpha=3/2$ for factors
+that allow zeros \citep{peters2019sparse}. Entmax support varies with the
+logits and spans the full level when they are equal. Applying softmax only
+to the top $k$ logits would fix the support size at $k$.
+
+\subsection{Multiple read terms}\label{sec:reach}
+
+One outer product assigns the same relative row weights to every selected
+column. Summing two such products, or \emph{read terms}, lets a query favor
+the top row in one column and the bottom row in another (Figure~\ref{fig:diagonal}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.71cm,y=0.71cm,font=\small]
+\foreach \x/\cap in {0/{One term},5/{First term},9/{Second term},14/{Sum}}{
+  \node at (\x+1,2.58) {\cap};
+}
+\foreach \x/\y/\val/\shade in {
+  0/1/5/32,1/1/5/32,0/0/5/32,1/0/5/32,
+  5/1/9/80,6/1/0/0,5/0/1/10,6/0/0/0,
+  9/1/0/0,10/1/1/10,9/0/0/0,10/0/9/80,
+  14/1/9/80,15/1/1/10,14/0/1/10,15/0/9/80}{
+  \fill[okblue!\shade] (\x,\y) rectangle +(1,1);
+  \ifnum\val=9
+    \node[white] at (\x+0.5,\y+0.5) {\bfseries \val};
+  \else
+    \node at (\x+0.5,\y+0.5) {\val};
+  \fi
+}
+\foreach \x in {0,5,9,14}{
+  \draw[black!45,step=1] (\x,0) grid (\x+2,2);
+}
+\node at (8,1) {$+$};
+\node at (12.5,1) {$=$};
+\draw[black!25] (3.5,-0.23) -- (3.5,2.85);
+\end{tikzpicture}
+\caption{Each row and column sums to 10 in the first and last grids.
+One outer product must then be uniform. Two terms put nine tenths of the
+weight on the diagonal.}\label{fig:diagonal}
+\end{figure}
+
+Each of the $G$ terms has its own factors and a nonnegative gain $r_{t,g}$.
+With at least one positive gain, the query feature vector is
+\[
+  \psi_{t,g}=\bigotimes_{l=1}^D q_{t,g,l},\qquad
+  \phi(q_t)=\sum_{g=1}^G r_{t,g}\psi_{t,g}.
+\]
+Each read term is a nonnegative outer product over the state grid, so
+their sum has nonnegative tensor rank at most $G$.
+
+Alternation requires positive weights on both rows of each selected
+column in Figure~\ref{fig:diagonal}. The off-diagonal weights in the sum
+can therefore approach zero but remain positive in exact arithmetic.
+
+Increasing $G$ adds read operations while the head still writes once per
+token. The terms score the same key,
+\[
+ \kappa_{tj} = \sum_{g=1}^G r_{t,g}\prod_{l=1}^D \langle q_{t,g,l},k_{j,l}\rangle .
+\]
+
+\label{sec:normalization}Each term returns $(\mathrm{num}_{t,g},\mathrm{den}_{t,g})=\psi_{t,g}^\top S_t$.
+The head normalizes their combined contributions once,
+\[
+ y_t=\frac{\sum_g r_{t,g}\,\mathrm{num}_{t,g}}
+           {\sum_g r_{t,g}\,\mathrm{den}_{t,g}+\varepsilon}.
+\]
+For terms with positive total score, the head weights each term's average
+$\mathrm{num}_{t,g}/\mathrm{den}_{t,g}$ in proportion to the product
+of its gain and its total score.
+
+Factorization reduces the projection width needed for a large state but
+limits addressability, the set of slot weightings a query can express.
+Since the model learns both write and read addresses, it may organize the
+state so that a few read terms suffice for retrieval.
