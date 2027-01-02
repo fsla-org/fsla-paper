@@ -1,0 +1,13 @@
+{
+  "schema": "paper-studies/v1",
+  "results_commit": null,
+  "training": {
+    "candidate": null,
+    "bench": null,
+    "members": {}
+  },
+  "mqar": {
+    "schema": "training-pins/v1",
+    "records": {}
+  }
+}

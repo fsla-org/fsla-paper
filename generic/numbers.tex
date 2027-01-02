@@ -1,0 +1,477 @@
+\makeatletter
+\newcommand{\result}[1]{\@ifundefined{paper@result@#1}{\PackageError{numbers}{no result #1}{}}{\csname paper@result@#1\endcsname}}
+\pgfkeys{/paper/resultplot/.is family, /paper/resultplot/.unknown/.code={}, /paper/resultplot/x/.store in=\paper@x}
+\newcommand{\resultplot}[2][]{\def\paper@x{}\pgfkeys{/paper/resultplot/.cd,#1}%
+  \expandafter\let\expandafter\paper@marks\csname paper@failed@#2@\paper@x\endcsname
+  \ifx\paper@marks\relax\else\expandafter\paper@after\expandafter{\paper@marks}{#2}\fi
+  \expandafter\paper@resultplot\csname paper@table@#2\endcsname{#1}{#2}}
+\newcommand{\paper@after}[2]{\pgfplotsset{after end axis/.append code={\def\paper@failcolor{paper@series@#2}#1}}}
+\newcommand{\paper@failure}[1]{\node[paper failure, draw=\paper@failcolor] at ({axis cs:#1,1} |- {rel axis cs:0,0}) {};}
+\newcommand{\paper@resultplot}[3]{\addplot+[unbounded coords=jump,/tikz/execute at begin scope={\xglobal\colorlet{paper@series@#3}{.}}] table[#2] {#1}}
+\newcommand{\paper@readtable}[2]{\expandafter\paper@readtable@\csname paper@table@#1\endcsname{#2}}
+\newcommand{\paper@readtable@}[2]{\pgfplotstableread[row sep=\\]{#2}#1}
+\expandafter\def\csname paper@result@a-b-state-mass\endcsname{\placeholder{a-b-state-mass}}
+\expandafter\def\csname paper@result@a-b-state-values\endcsname{\placeholder{a-b-state-values}}
+\expandafter\def\csname paper@result@a-b-y\endcsname{\placeholder{a-b-y}}
+\expandafter\def\csname paper@result@a-c-state-mass\endcsname{\placeholder{a-c-state-mass}}
+\expandafter\def\csname paper@result@a-c-state-values\endcsname{\placeholder{a-c-state-values}}
+\expandafter\def\csname paper@result@a-c-y\endcsname{\placeholder{a-c-y}}
+\expandafter\def\csname paper@result@a-q-state-mass\endcsname{\placeholder{a-q-state-mass}}
+\expandafter\def\csname paper@result@a-q-state-values\endcsname{\placeholder{a-q-state-values}}
+\expandafter\def\csname paper@result@a-q-y\endcsname{\placeholder{a-q-y}}
+\expandafter\def\csname paper@result@append-0-cache\endcsname{\placeholder{append-0-cache}}
+\expandafter\def\csname paper@result@append-0-fa4\endcsname{\placeholder{append-0-fa4}}
+\expandafter\def\csname paper@result@append-0-fa4-iqr\endcsname{\placeholder{append-0-fa4-iqr}}
+\expandafter\def\csname paper@result@append-0-fsla\endcsname{\placeholder{append-0-fsla}}
+\expandafter\def\csname paper@result@append-0-fsla-iqr\endcsname{\placeholder{append-0-fsla-iqr}}
+\expandafter\def\csname paper@result@append-0-ratio\endcsname{\placeholder{append-0-ratio}}
+\expandafter\def\csname paper@result@append-1-cache\endcsname{\placeholder{append-1-cache}}
+\expandafter\def\csname paper@result@append-1-fa4\endcsname{\placeholder{append-1-fa4}}
+\expandafter\def\csname paper@result@append-1-fa4-iqr\endcsname{\placeholder{append-1-fa4-iqr}}
+\expandafter\def\csname paper@result@append-1-fsla\endcsname{\placeholder{append-1-fsla}}
+\expandafter\def\csname paper@result@append-1-fsla-iqr\endcsname{\placeholder{append-1-fsla-iqr}}
+\expandafter\def\csname paper@result@append-1-ratio\endcsname{\placeholder{append-1-ratio}}
+\expandafter\def\csname paper@result@append-2-cache\endcsname{\placeholder{append-2-cache}}
+\expandafter\def\csname paper@result@append-2-fa4\endcsname{\placeholder{append-2-fa4}}
+\expandafter\def\csname paper@result@append-2-fa4-iqr\endcsname{\placeholder{append-2-fa4-iqr}}
+\expandafter\def\csname paper@result@append-2-fsla\endcsname{\placeholder{append-2-fsla}}
+\expandafter\def\csname paper@result@append-2-fsla-iqr\endcsname{\placeholder{append-2-fsla-iqr}}
+\expandafter\def\csname paper@result@append-2-ratio\endcsname{\placeholder{append-2-ratio}}
+\expandafter\def\csname paper@result@append-3-cache\endcsname{\placeholder{append-3-cache}}
+\expandafter\def\csname paper@result@append-3-fa4\endcsname{\placeholder{append-3-fa4}}
+\expandafter\def\csname paper@result@append-3-fa4-iqr\endcsname{\placeholder{append-3-fa4-iqr}}
+\expandafter\def\csname paper@result@append-3-fsla\endcsname{\placeholder{append-3-fsla}}
+\expandafter\def\csname paper@result@append-3-fsla-iqr\endcsname{\placeholder{append-3-fsla-iqr}}
+\expandafter\def\csname paper@result@append-3-ratio\endcsname{\placeholder{append-3-ratio}}
+\expandafter\def\csname paper@result@append-4-cache\endcsname{\placeholder{append-4-cache}}
+\expandafter\def\csname paper@result@append-4-fa4\endcsname{\placeholder{append-4-fa4}}
+\expandafter\def\csname paper@result@append-4-fa4-iqr\endcsname{\placeholder{append-4-fa4-iqr}}
+\expandafter\def\csname paper@result@append-4-fsla\endcsname{\placeholder{append-4-fsla}}
+\expandafter\def\csname paper@result@append-4-fsla-iqr\endcsname{\placeholder{append-4-fsla-iqr}}
+\expandafter\def\csname paper@result@append-4-ratio\endcsname{\placeholder{append-4-ratio}}
+\expandafter\def\csname paper@result@append-projected-ratio\endcsname{\placeholder{append-projected-ratio}}
+\expandafter\def\csname paper@result@append-spread\endcsname{\placeholder{append-spread}}
+\expandafter\def\csname paper@result@append-state\endcsname{\placeholder{append-state}}
+\expandafter\def\csname paper@result@b-c-state\endcsname{\placeholder{b-c-state}}
+\expandafter\def\csname paper@result@b-c-y\endcsname{\placeholder{b-c-y}}
+\expandafter\def\csname paper@result@b-chained-state-mass\endcsname{\placeholder{b-chained-state-mass}}
+\expandafter\def\csname paper@result@b-chained-state-values\endcsname{\placeholder{b-chained-state-values}}
+\expandafter\def\csname paper@result@b-chained-y\endcsname{\placeholder{b-chained-y}}
+\expandafter\def\csname paper@result@backward-length-g4-t65536-candidate-mib\endcsname{\placeholder{backward-length-g4-t65536-candidate-mib}}
+\expandafter\def\csname paper@result@backward-length-g4-t65536-candidate-ms\endcsname{\placeholder{backward-length-g4-t65536-candidate-ms}}
+\expandafter\def\csname paper@result@backward-length-g4-t65536-reference-mib\endcsname{\placeholder{backward-length-g4-t65536-reference-mib}}
+\expandafter\def\csname paper@result@backward-length-g4-t65536-reference-ms\endcsname{\placeholder{backward-length-g4-t65536-reference-ms}}
+\expandafter\def\csname paper@result@backward-length-g4-t65536-speedup\endcsname{\placeholder{backward-length-g4-t65536-speedup}}
+\expandafter\def\csname paper@result@c-1024-left\endcsname{\placeholder{c-1024-left}}
+\expandafter\def\csname paper@result@c-1024-right\endcsname{\placeholder{c-1024-right}}
+\expandafter\def\csname paper@result@c-128-left\endcsname{\placeholder{c-128-left}}
+\expandafter\def\csname paper@result@c-128-right\endcsname{\placeholder{c-128-right}}
+\expandafter\def\csname paper@result@c-256-left\endcsname{\placeholder{c-256-left}}
+\expandafter\def\csname paper@result@c-256-right\endcsname{\placeholder{c-256-right}}
+\expandafter\def\csname paper@result@c-4096-left\endcsname{\placeholder{c-4096-left}}
+\expandafter\def\csname paper@result@c-4096-right\endcsname{\placeholder{c-4096-right}}
+\expandafter\def\csname paper@result@capacity-alt-16-g1-t8192-kv1024-all-pct\endcsname{\placeholder{capacity-alt-16-g1-t8192-kv1024-all-pct}}
+\expandafter\def\csname paper@result@capacity-alt-16-g1-t8192-kv1024-all-sd-pp\endcsname{\placeholder{capacity-alt-16-g1-t8192-kv1024-all-sd-pp}}
+\expandafter\def\csname paper@result@capacity-alt-16-g1-t8192-kv1024-cross-pct\endcsname{\placeholder{capacity-alt-16-g1-t8192-kv1024-cross-pct}}
+\expandafter\def\csname paper@result@capacity-alt-16-g1-t8192-kv1024-cross-sd-pp\endcsname{\placeholder{capacity-alt-16-g1-t8192-kv1024-cross-sd-pp}}
+\expandafter\def\csname paper@result@capacity-alt-4-g1-t8192-kv1024-all-pct\endcsname{\placeholder{capacity-alt-4-g1-t8192-kv1024-all-pct}}
+\expandafter\def\csname paper@result@capacity-alt-4-g1-t8192-kv1024-all-sd-pp\endcsname{\placeholder{capacity-alt-4-g1-t8192-kv1024-all-sd-pp}}
+\expandafter\def\csname paper@result@capacity-alt-4-g1-t8192-kv1024-cross-pct\endcsname{\placeholder{capacity-alt-4-g1-t8192-kv1024-cross-pct}}
+\expandafter\def\csname paper@result@capacity-alt-4-g1-t8192-kv1024-cross-sd-pp\endcsname{\placeholder{capacity-alt-4-g1-t8192-kv1024-cross-sd-pp}}
+\expandafter\def\csname paper@result@capacity-alt-8-g1-t8192-kv1024-all-pct\endcsname{\placeholder{capacity-alt-8-g1-t8192-kv1024-all-pct}}
+\expandafter\def\csname paper@result@capacity-alt-8-g1-t8192-kv1024-all-sd-pp\endcsname{\placeholder{capacity-alt-8-g1-t8192-kv1024-all-sd-pp}}
+\expandafter\def\csname paper@result@capacity-alt-8-g1-t8192-kv1024-cross-pct\endcsname{\placeholder{capacity-alt-8-g1-t8192-kv1024-cross-pct}}
+\expandafter\def\csname paper@result@capacity-alt-8-g1-t8192-kv1024-cross-sd-pp\endcsname{\placeholder{capacity-alt-8-g1-t8192-kv1024-cross-sd-pp}}
+\expandafter\def\csname paper@result@centre-dense-calls\endcsname{\placeholder{centre-dense-calls}}
+\expandafter\def\csname paper@result@centre-dense-iqr\endcsname{\placeholder{centre-dense-iqr}}
+\expandafter\def\csname paper@result@centre-dense-median\endcsname{\placeholder{centre-dense-median}}
+\expandafter\def\csname paper@result@centre-dense-peak\endcsname{\placeholder{centre-dense-peak}}
+\expandafter\def\csname paper@result@centre-dense-ratio\endcsname{\placeholder{centre-dense-ratio}}
+\expandafter\def\csname paper@result@centre-dense-spread\endcsname{\placeholder{centre-dense-spread}}
+\expandafter\def\csname paper@result@centre-fa4-calls\endcsname{\placeholder{centre-fa4-calls}}
+\expandafter\def\csname paper@result@centre-fa4-iqr\endcsname{\placeholder{centre-fa4-iqr}}
+\expandafter\def\csname paper@result@centre-fa4-median\endcsname{\placeholder{centre-fa4-median}}
+\expandafter\def\csname paper@result@centre-fa4-peak\endcsname{\placeholder{centre-fa4-peak}}
+\expandafter\def\csname paper@result@centre-fa4-spread\endcsname{\placeholder{centre-fa4-spread}}
+\expandafter\def\csname paper@result@centre-fsla-calls\endcsname{\placeholder{centre-fsla-calls}}
+\expandafter\def\csname paper@result@centre-fsla-iqr\endcsname{\placeholder{centre-fsla-iqr}}
+\expandafter\def\csname paper@result@centre-fsla-median\endcsname{\placeholder{centre-fsla-median}}
+\expandafter\def\csname paper@result@centre-fsla-peak\endcsname{\placeholder{centre-fsla-peak}}
+\expandafter\def\csname paper@result@centre-fsla-spread\endcsname{\placeholder{centre-fsla-spread}}
+\expandafter\def\csname paper@result@centre-ratio\endcsname{\placeholder{centre-ratio}}
+\expandafter\def\csname paper@result@centre-routing-ratio\endcsname{\placeholder{centre-routing-ratio}}
+\expandafter\def\csname paper@result@centre-speed\endcsname{\placeholder{centre-speed}}
+\expandafter\def\csname paper@result@cont-1024-1048576\endcsname{\placeholder{cont-1024-1048576}}
+\expandafter\def\csname paper@result@cont-1024-16384\endcsname{\placeholder{cont-1024-16384}}
+\expandafter\def\csname paper@result@cont-1024-262144\endcsname{\placeholder{cont-1024-262144}}
+\expandafter\def\csname paper@result@cont-1024-4096\endcsname{\placeholder{cont-1024-4096}}
+\expandafter\def\csname paper@result@cont-1024-65536\endcsname{\placeholder{cont-1024-65536}}
+\expandafter\def\csname paper@result@cont-128-1048576\endcsname{\placeholder{cont-128-1048576}}
+\expandafter\def\csname paper@result@cont-128-16384\endcsname{\placeholder{cont-128-16384}}
+\expandafter\def\csname paper@result@cont-128-262144\endcsname{\placeholder{cont-128-262144}}
+\expandafter\def\csname paper@result@cont-128-4096\endcsname{\placeholder{cont-128-4096}}
+\expandafter\def\csname paper@result@cont-128-65536\endcsname{\placeholder{cont-128-65536}}
+\expandafter\def\csname paper@result@cont-256-1048576\endcsname{\placeholder{cont-256-1048576}}
+\expandafter\def\csname paper@result@cont-256-16384\endcsname{\placeholder{cont-256-16384}}
+\expandafter\def\csname paper@result@cont-256-262144\endcsname{\placeholder{cont-256-262144}}
+\expandafter\def\csname paper@result@cont-256-4096\endcsname{\placeholder{cont-256-4096}}
+\expandafter\def\csname paper@result@cont-256-65536\endcsname{\placeholder{cont-256-65536}}
+\expandafter\def\csname paper@result@cont-4096-1048576\endcsname{\placeholder{cont-4096-1048576}}
+\expandafter\def\csname paper@result@cont-4096-16384\endcsname{\placeholder{cont-4096-16384}}
+\expandafter\def\csname paper@result@cont-4096-262144\endcsname{\placeholder{cont-4096-262144}}
+\expandafter\def\csname paper@result@cont-4096-4096\endcsname{\placeholder{cont-4096-4096}}
+\expandafter\def\csname paper@result@cont-4096-65536\endcsname{\placeholder{cont-4096-65536}}
+\expandafter\def\csname paper@result@decode-continued\endcsname{\placeholder{decode-continued}}
+\expandafter\def\csname paper@result@dense-prefill\endcsname{\placeholder{dense-prefill}}
+\expandafter\def\csname paper@result@depth-four-read-0\endcsname{\placeholder{depth-four-read-0}}
+\expandafter\def\csname paper@result@depth-four-read-1\endcsname{\placeholder{depth-four-read-1}}
+\expandafter\def\csname paper@result@depth-four-read-2\endcsname{\placeholder{depth-four-read-2}}
+\expandafter\def\csname paper@result@depth-four-read-3\endcsname{\placeholder{depth-four-read-3}}
+\expandafter\def\csname paper@result@depth-four-write\endcsname{\placeholder{depth-four-write}}
+\expandafter\def\csname paper@result@depth-three\endcsname{\placeholder{depth-three}}
+\expandafter\def\csname paper@result@depth-three-op\endcsname{\placeholder{depth-three-op}}
+\expandafter\def\csname paper@result@depth-three-read-0\endcsname{\placeholder{depth-three-read-0}}
+\expandafter\def\csname paper@result@depth-three-read-1\endcsname{\placeholder{depth-three-read-1}}
+\expandafter\def\csname paper@result@depth-three-read-2\endcsname{\placeholder{depth-three-read-2}}
+\expandafter\def\csname paper@result@depth-three-read-3\endcsname{\placeholder{depth-three-read-3}}
+\expandafter\def\csname paper@result@depth-three-write\endcsname{\placeholder{depth-three-write}}
+\expandafter\def\csname paper@result@depth-two\endcsname{\placeholder{depth-two}}
+\expandafter\def\csname paper@result@depth-two-op\endcsname{\placeholder{depth-two-op}}
+\expandafter\def\csname paper@result@depth-two-read-0\endcsname{\placeholder{depth-two-read-0}}
+\expandafter\def\csname paper@result@depth-two-read-1\endcsname{\placeholder{depth-two-read-1}}
+\expandafter\def\csname paper@result@depth-two-read-2\endcsname{\placeholder{depth-two-read-2}}
+\expandafter\def\csname paper@result@depth-two-read-3\endcsname{\placeholder{depth-two-read-3}}
+\expandafter\def\csname paper@result@depth-two-write\endcsname{\placeholder{depth-two-write}}
+\expandafter\def\csname paper@result@fa4-decode\endcsname{\placeholder{fa4-decode}}
+\expandafter\def\csname paper@result@fa4-gqa-g1\endcsname{\placeholder{fa4-gqa-g1}}
+\expandafter\def\csname paper@result@fa4-gqa-g16\endcsname{\placeholder{fa4-gqa-g16}}
+\expandafter\def\csname paper@result@fa4-gqa-g4\endcsname{\placeholder{fa4-gqa-g4}}
+\expandafter\def\csname paper@result@fa4-op-d2\endcsname{\placeholder{fa4-op-d2}}
+\expandafter\def\csname paper@result@fa4-op-d3\endcsname{\placeholder{fa4-op-d3}}
+\expandafter\def\csname paper@result@fa4-projected\endcsname{\placeholder{fa4-projected}}
+\expandafter\def\csname paper@result@fa4-projected-d2\endcsname{\placeholder{fa4-projected-d2}}
+\expandafter\def\csname paper@result@fa4-projected-d3\endcsname{\placeholder{fa4-projected-d3}}
+\expandafter\def\csname paper@result@fla-controlled-mass\endcsname{6.250\,\%}
+\expandafter\def\csname paper@result@fla-controlled-next\endcsname{7.031\,\%}
+\expandafter\def\csname paper@result@fla-seeded-mass\endcsname{0.866\,\%}
+\expandafter\def\csname paper@result@fla-seeded-next\endcsname{0.456\,\%}
+\expandafter\def\csname paper@result@forward-length-g4-t65536-candidate-mib\endcsname{\placeholder{forward-length-g4-t65536-candidate-mib}}
+\expandafter\def\csname paper@result@forward-length-g4-t65536-candidate-ms\endcsname{\placeholder{forward-length-g4-t65536-candidate-ms}}
+\expandafter\def\csname paper@result@forward-length-g4-t65536-reference-mib\endcsname{\placeholder{forward-length-g4-t65536-reference-mib}}
+\expandafter\def\csname paper@result@forward-length-g4-t65536-reference-ms\endcsname{\placeholder{forward-length-g4-t65536-reference-ms}}
+\expandafter\def\csname paper@result@forward-length-g4-t65536-speedup\endcsname{\placeholder{forward-length-g4-t65536-speedup}}
+\expandafter\def\csname paper@result@fsla-prefill-nl\endcsname{\placeholder{fsla-prefill-nl}}
+\expandafter\def\csname paper@result@fsla-projected\endcsname{\placeholder{fsla-projected}}
+\expandafter\def\csname paper@result@g-1-layer-left\endcsname{\placeholder{g-1-layer-left}}
+\expandafter\def\csname paper@result@g-1-layer-right\endcsname{\placeholder{g-1-layer-right}}
+\expandafter\def\csname paper@result@g-1-op-left\endcsname{\placeholder{g-1-op-left}}
+\expandafter\def\csname paper@result@g-1-op-right\endcsname{\placeholder{g-1-op-right}}
+\expandafter\def\csname paper@result@g-16-layer-left\endcsname{\placeholder{g-16-layer-left}}
+\expandafter\def\csname paper@result@g-16-layer-right\endcsname{\placeholder{g-16-layer-right}}
+\expandafter\def\csname paper@result@g-16-op-left\endcsname{\placeholder{g-16-op-left}}
+\expandafter\def\csname paper@result@g-16-op-right\endcsname{\placeholder{g-16-op-right}}
+\expandafter\def\csname paper@result@g-2-layer-left\endcsname{\placeholder{g-2-layer-left}}
+\expandafter\def\csname paper@result@g-2-layer-right\endcsname{\placeholder{g-2-layer-right}}
+\expandafter\def\csname paper@result@g-4-layer-left\endcsname{\placeholder{g-4-layer-left}}
+\expandafter\def\csname paper@result@g-4-layer-right\endcsname{\placeholder{g-4-layer-right}}
+\expandafter\def\csname paper@result@g-4-op-left\endcsname{\placeholder{g-4-op-left}}
+\expandafter\def\csname paper@result@g-4-op-right\endcsname{\placeholder{g-4-op-right}}
+\expandafter\def\csname paper@result@g-8-layer-left\endcsname{\placeholder{g-8-layer-left}}
+\expandafter\def\csname paper@result@g-8-layer-right\endcsname{\placeholder{g-8-layer-right}}
+\expandafter\def\csname paper@result@gain-0.25\endcsname{\placeholder{gain-0.25}}
+\expandafter\def\csname paper@result@gain-0.25-read\endcsname{\placeholder{gain-0.25-read}}
+\expandafter\def\csname paper@result@gain-0.25-write\endcsname{\placeholder{gain-0.25-write}}
+\expandafter\def\csname paper@result@gain-0.5\endcsname{\placeholder{gain-0.5}}
+\expandafter\def\csname paper@result@gain-0.5-read\endcsname{\placeholder{gain-0.5-read}}
+\expandafter\def\csname paper@result@gain-0.5-write\endcsname{\placeholder{gain-0.5-write}}
+\expandafter\def\csname paper@result@gain-1\endcsname{\placeholder{gain-1}}
+\expandafter\def\csname paper@result@gain-1-read\endcsname{\placeholder{gain-1-read}}
+\expandafter\def\csname paper@result@gain-1-write\endcsname{\placeholder{gain-1-write}}
+\expandafter\def\csname paper@result@gain-2\endcsname{\placeholder{gain-2}}
+\expandafter\def\csname paper@result@gain-2-read\endcsname{\placeholder{gain-2-read}}
+\expandafter\def\csname paper@result@gain-2-write\endcsname{\placeholder{gain-2-write}}
+\expandafter\def\csname paper@result@gain-4\endcsname{\placeholder{gain-4}}
+\expandafter\def\csname paper@result@gain-4-read\endcsname{\placeholder{gain-4-read}}
+\expandafter\def\csname paper@result@gain-4-write\endcsname{\placeholder{gain-4-write}}
+\expandafter\def\csname paper@result@grid-2-layer\endcsname{\placeholder{grid-2-layer}}
+\expandafter\def\csname paper@result@grid-2-op\endcsname{\placeholder{grid-2-op}}
+\expandafter\def\csname paper@result@grid-2-projected\endcsname{\placeholder{grid-2-projected}}
+\expandafter\def\csname paper@result@grid-2-r\endcsname{\placeholder{grid-2-r}}
+\expandafter\def\csname paper@result@grid-2-w\endcsname{\placeholder{grid-2-w}}
+\expandafter\def\csname paper@result@grid-3-layer\endcsname{\placeholder{grid-3-layer}}
+\expandafter\def\csname paper@result@grid-3-op\endcsname{\placeholder{grid-3-op}}
+\expandafter\def\csname paper@result@grid-3-projected\endcsname{\placeholder{grid-3-projected}}
+\expandafter\def\csname paper@result@grid-3-r\endcsname{\placeholder{grid-3-r}}
+\expandafter\def\csname paper@result@grid-3-w\endcsname{\placeholder{grid-3-w}}
+\expandafter\def\csname paper@result@grid-4-layer\endcsname{\placeholder{grid-4-layer}}
+\expandafter\def\csname paper@result@grid-4-op\endcsname{\placeholder{grid-4-op}}
+\expandafter\def\csname paper@result@grid-4-projected\endcsname{\placeholder{grid-4-projected}}
+\expandafter\def\csname paper@result@grid-4-r\endcsname{\placeholder{grid-4-r}}
+\expandafter\def\csname paper@result@grid-4-w\endcsname{\placeholder{grid-4-w}}
+\expandafter\def\csname paper@result@grid-largest-time\endcsname{\placeholder{grid-largest-time}}
+\expandafter\def\csname paper@result@grid-small-dense-time\endcsname{\placeholder{grid-small-dense-time}}
+\expandafter\def\csname paper@result@grid-state-dense-time\endcsname{\placeholder{grid-state-dense-time}}
+\expandafter\def\csname paper@result@grid-state-time\endcsname{\placeholder{grid-state-time}}
+\expandafter\def\csname paper@result@grouped-g1\endcsname{\placeholder{grouped-g1}}
+\expandafter\def\csname paper@result@grouped-g16\endcsname{\placeholder{grouped-g16}}
+\expandafter\def\csname paper@result@h-1024-layer-left\endcsname{\placeholder{h-1024-layer-left}}
+\expandafter\def\csname paper@result@h-1024-layer-right\endcsname{\placeholder{h-1024-layer-right}}
+\expandafter\def\csname paper@result@h-1024-op-left\endcsname{\placeholder{h-1024-op-left}}
+\expandafter\def\csname paper@result@h-1024-op-right\endcsname{\placeholder{h-1024-op-right}}
+\expandafter\def\csname paper@result@h-1024-projected-left\endcsname{\placeholder{h-1024-projected-left}}
+\expandafter\def\csname paper@result@h-1024-projected-right\endcsname{\placeholder{h-1024-projected-right}}
+\expandafter\def\csname paper@result@h-2048-layer-left\endcsname{\placeholder{h-2048-layer-left}}
+\expandafter\def\csname paper@result@h-2048-layer-right\endcsname{\placeholder{h-2048-layer-right}}
+\expandafter\def\csname paper@result@h-2048-op-left\endcsname{\placeholder{h-2048-op-left}}
+\expandafter\def\csname paper@result@h-2048-op-right\endcsname{\placeholder{h-2048-op-right}}
+\expandafter\def\csname paper@result@h-2048-projected-left\endcsname{\placeholder{h-2048-projected-left}}
+\expandafter\def\csname paper@result@h-2048-projected-right\endcsname{\placeholder{h-2048-projected-right}}
+\expandafter\def\csname paper@result@h-4096-layer-left\endcsname{\placeholder{h-4096-layer-left}}
+\expandafter\def\csname paper@result@h-4096-layer-right\endcsname{\placeholder{h-4096-layer-right}}
+\expandafter\def\csname paper@result@h-4096-op-left\endcsname{\placeholder{h-4096-op-left}}
+\expandafter\def\csname paper@result@h-4096-op-right\endcsname{\placeholder{h-4096-op-right}}
+\expandafter\def\csname paper@result@h-4096-projected-left\endcsname{\placeholder{h-4096-projected-left}}
+\expandafter\def\csname paper@result@h-4096-projected-right\endcsname{\placeholder{h-4096-projected-right}}
+\expandafter\def\csname paper@result@h-8192-layer-left\endcsname{\placeholder{h-8192-layer-left}}
+\expandafter\def\csname paper@result@h-8192-layer-right\endcsname{\placeholder{h-8192-layer-right}}
+\expandafter\def\csname paper@result@h-8192-op-left\endcsname{\placeholder{h-8192-op-left}}
+\expandafter\def\csname paper@result@h-8192-op-right\endcsname{\placeholder{h-8192-op-right}}
+\expandafter\def\csname paper@result@h-8192-projected-left\endcsname{\placeholder{h-8192-projected-left}}
+\expandafter\def\csname paper@result@h-8192-projected-right\endcsname{\placeholder{h-8192-projected-right}}
+\expandafter\def\csname paper@result@keep-32k-ratio\endcsname{\placeholder{keep-32k-ratio}}
+\expandafter\def\csname paper@result@keep-fa-peak\endcsname{\placeholder{keep-fa-peak}}
+\expandafter\def\csname paper@result@keep-long-calls\endcsname{\placeholder{keep-long-calls}}
+\expandafter\def\csname paper@result@keep-long-fa4\endcsname{\placeholder{keep-long-fa4}}
+\expandafter\def\csname paper@result@keep-long-fa4-calls\endcsname{\placeholder{keep-long-fa4-calls}}
+\expandafter\def\csname paper@result@keep-long-fa4-iqr\endcsname{\placeholder{keep-long-fa4-iqr}}
+\expandafter\def\csname paper@result@keep-long-fa4-spread\endcsname{\placeholder{keep-long-fa4-spread}}
+\expandafter\def\csname paper@result@keep-long-fsla-spread\endcsname{\placeholder{keep-long-fsla-spread}}
+\expandafter\def\csname paper@result@keep-long-iqr\endcsname{\placeholder{keep-long-iqr}}
+\expandafter\def\csname paper@result@keep-long-noise\endcsname{\placeholder{keep-long-noise}}
+\expandafter\def\csname paper@result@keep-long-peak\endcsname{\placeholder{keep-long-peak}}
+\expandafter\def\csname paper@result@keep-long-ratio\endcsname{\placeholder{keep-long-ratio}}
+\expandafter\def\csname paper@result@keep-long-time\endcsname{\placeholder{keep-long-time}}
+\expandafter\def\csname paper@result@keep-short-ratio\endcsname{\placeholder{keep-short-ratio}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-encoded-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-encoded-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-encoded-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-encoded-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-mib\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-mib}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-ms\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-ms}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-read-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-read-slots}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-structural-fp64-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-structural-fp64-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-structural-fp64-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-structural-fp64-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s123-write-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s123-write-slots}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-encoded-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-encoded-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-encoded-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-encoded-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-mib\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-mib}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-ms\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-ms}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-read-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-read-slots}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-structural-fp64-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-structural-fp64-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-structural-fp64-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-structural-fp64-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s124-write-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s124-write-slots}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-encoded-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-encoded-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-encoded-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-encoded-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-mib\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-mib}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-ms\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-ms}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-read-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-read-slots}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-structural-fp64-read-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-structural-fp64-read-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-structural-fp64-write-pct\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-structural-fp64-write-pct}}
+\expandafter\def\csname paper@result@learned-capacity-alt-16-g1-t8192-kv1024-s125-write-slots\endcsname{\placeholder{learned-capacity-alt-16-g1-t8192-kv1024-s125-write-slots}}
+\expandafter\def\csname paper@result@long-fa-peak\endcsname{\placeholder{long-fa-peak}}
+\expandafter\def\csname paper@result@long-speed\endcsname{\placeholder{long-speed}}
+\expandafter\def\csname paper@result@mid-fla-peak\endcsname{\placeholder{mid-fla-peak}}
+\expandafter\def\csname paper@result@mid-fla-time\endcsname{\placeholder{mid-fla-time}}
+\expandafter\def\csname paper@result@mid-fsla-peak\endcsname{\placeholder{mid-fsla-peak}}
+\expandafter\def\csname paper@result@mid-fsla-time\endcsname{\placeholder{mid-fsla-time}}
+\expandafter\def\csname paper@result@mid-ratio\endcsname{\placeholder{mid-ratio}}
+\expandafter\def\csname paper@result@n-1048576-peak\endcsname{\placeholder{n-1048576-peak}}
+\expandafter\def\csname paper@result@n-256-peak\endcsname{\placeholder{n-256-peak}}
+\expandafter\def\csname paper@result@n-4096-peak\endcsname{\placeholder{n-4096-peak}}
+\expandafter\def\csname paper@result@n-65536-peak\endcsname{\placeholder{n-65536-peak}}
+\expandafter\def\csname paper@result@one-1048576-left\endcsname{\placeholder{one-1048576-left}}
+\expandafter\def\csname paper@result@one-1048576-ratio\endcsname{\placeholder{one-1048576-ratio}}
+\expandafter\def\csname paper@result@one-1048576-right\endcsname{\placeholder{one-1048576-right}}
+\expandafter\def\csname paper@result@one-131072-left\endcsname{\placeholder{one-131072-left}}
+\expandafter\def\csname paper@result@one-131072-ratio\endcsname{\placeholder{one-131072-ratio}}
+\expandafter\def\csname paper@result@one-131072-right\endcsname{\placeholder{one-131072-right}}
+\expandafter\def\csname paper@result@one-16384-left\endcsname{\placeholder{one-16384-left}}
+\expandafter\def\csname paper@result@one-16384-ratio\endcsname{\placeholder{one-16384-ratio}}
+\expandafter\def\csname paper@result@one-16384-right\endcsname{\placeholder{one-16384-right}}
+\expandafter\def\csname paper@result@one-262144-left\endcsname{\placeholder{one-262144-left}}
+\expandafter\def\csname paper@result@one-262144-ratio\endcsname{\placeholder{one-262144-ratio}}
+\expandafter\def\csname paper@result@one-262144-right\endcsname{\placeholder{one-262144-right}}
+\expandafter\def\csname paper@result@one-32768-left\endcsname{\placeholder{one-32768-left}}
+\expandafter\def\csname paper@result@one-32768-ratio\endcsname{\placeholder{one-32768-ratio}}
+\expandafter\def\csname paper@result@one-32768-right\endcsname{\placeholder{one-32768-right}}
+\expandafter\def\csname paper@result@one-4096-left\endcsname{\placeholder{one-4096-left}}
+\expandafter\def\csname paper@result@one-4096-ratio\endcsname{\placeholder{one-4096-ratio}}
+\expandafter\def\csname paper@result@one-4096-right\endcsname{\placeholder{one-4096-right}}
+\expandafter\def\csname paper@result@one-524288-left\endcsname{\placeholder{one-524288-left}}
+\expandafter\def\csname paper@result@one-524288-ratio\endcsname{\placeholder{one-524288-ratio}}
+\expandafter\def\csname paper@result@one-524288-right\endcsname{\placeholder{one-524288-right}}
+\expandafter\def\csname paper@result@one-65536-left\endcsname{\placeholder{one-65536-left}}
+\expandafter\def\csname paper@result@one-65536-ratio\endcsname{\placeholder{one-65536-ratio}}
+\expandafter\def\csname paper@result@one-65536-right\endcsname{\placeholder{one-65536-right}}
+\expandafter\def\csname paper@result@one-8192-left\endcsname{\placeholder{one-8192-left}}
+\expandafter\def\csname paper@result@one-8192-ratio\endcsname{\placeholder{one-8192-ratio}}
+\expandafter\def\csname paper@result@one-8192-read\endcsname{\placeholder{one-8192-read}}
+\expandafter\def\csname paper@result@one-8192-right\endcsname{\placeholder{one-8192-right}}
+\expandafter\def\csname paper@result@one-8192-write\endcsname{\placeholder{one-8192-write}}
+\expandafter\def\csname paper@result@op-dense-fa4-ratio\endcsname{\placeholder{op-dense-fa4-ratio}}
+\expandafter\def\csname paper@result@op-routing-ratio\endcsname{\placeholder{op-routing-ratio}}
+\expandafter\def\csname paper@result@output-32k-ratio\endcsname{\placeholder{output-32k-ratio}}
+\expandafter\def\csname paper@result@output-long-calls\endcsname{\placeholder{output-long-calls}}
+\expandafter\def\csname paper@result@output-long-fa4\endcsname{\placeholder{output-long-fa4}}
+\expandafter\def\csname paper@result@output-long-fa4-calls\endcsname{\placeholder{output-long-fa4-calls}}
+\expandafter\def\csname paper@result@output-long-fa4-iqr\endcsname{\placeholder{output-long-fa4-iqr}}
+\expandafter\def\csname paper@result@output-long-fa4-spread\endcsname{\placeholder{output-long-fa4-spread}}
+\expandafter\def\csname paper@result@output-long-fsla-spread\endcsname{\placeholder{output-long-fsla-spread}}
+\expandafter\def\csname paper@result@output-long-iqr\endcsname{\placeholder{output-long-iqr}}
+\expandafter\def\csname paper@result@output-long-noise\endcsname{\placeholder{output-long-noise}}
+\expandafter\def\csname paper@result@output-long-peak\endcsname{\placeholder{output-long-peak}}
+\expandafter\def\csname paper@result@output-long-ratio\endcsname{\placeholder{output-long-ratio}}
+\expandafter\def\csname paper@result@output-long-time\endcsname{\placeholder{output-long-time}}
+\expandafter\def\csname paper@result@output-short-ratio\endcsname{\placeholder{output-short-ratio}}
+\expandafter\def\csname paper@result@peak-left\endcsname{\placeholder{peak-left}}
+\expandafter\def\csname paper@result@peak-right\endcsname{\placeholder{peak-right}}
+\expandafter\def\csname paper@result@primary-dense-time\endcsname{\placeholder{primary-dense-time}}
+\expandafter\def\csname paper@result@primary-fa4-time\endcsname{\placeholder{primary-fa4-time}}
+\expandafter\def\csname paper@result@primary-fsla-time\endcsname{\placeholder{primary-fsla-time}}
+\expandafter\def\csname paper@result@projected-dense-fa4-ratio\endcsname{\placeholder{projected-dense-fa4-ratio}}
+\expandafter\def\csname paper@result@projected-routing-ratio\endcsname{\placeholder{projected-routing-ratio}}
+\expandafter\def\csname paper@result@reference-fa4-w128-kv256-all-pct\endcsname{\placeholder{reference-fa4-w128-kv256-all-pct}}
+\expandafter\def\csname paper@result@reference-fa4-w128-kv256-all-sd-pp\endcsname{\placeholder{reference-fa4-w128-kv256-all-sd-pp}}
+\expandafter\def\csname paper@result@reference-fsla-w128-kv256-all-pct\endcsname{\placeholder{reference-fsla-w128-kv256-all-pct}}
+\expandafter\def\csname paper@result@reference-fsla-w128-kv256-all-sd-pp\endcsname{\placeholder{reference-fsla-w128-kv256-all-sd-pp}}
+\expandafter\def\csname paper@result@retaining-dense-calls\endcsname{\placeholder{retaining-dense-calls}}
+\expandafter\def\csname paper@result@retaining-dense-iqr\endcsname{\placeholder{retaining-dense-iqr}}
+\expandafter\def\csname paper@result@retaining-dense-median\endcsname{\placeholder{retaining-dense-median}}
+\expandafter\def\csname paper@result@retaining-dense-peak\endcsname{\placeholder{retaining-dense-peak}}
+\expandafter\def\csname paper@result@retaining-dense-ratio\endcsname{\placeholder{retaining-dense-ratio}}
+\expandafter\def\csname paper@result@retaining-dense-spread\endcsname{\placeholder{retaining-dense-spread}}
+\expandafter\def\csname paper@result@retaining-fa4-calls\endcsname{\placeholder{retaining-fa4-calls}}
+\expandafter\def\csname paper@result@retaining-fa4-iqr\endcsname{\placeholder{retaining-fa4-iqr}}
+\expandafter\def\csname paper@result@retaining-fa4-median\endcsname{\placeholder{retaining-fa4-median}}
+\expandafter\def\csname paper@result@retaining-fa4-peak\endcsname{\placeholder{retaining-fa4-peak}}
+\expandafter\def\csname paper@result@retaining-fa4-spread\endcsname{\placeholder{retaining-fa4-spread}}
+\expandafter\def\csname paper@result@retaining-fa4-state\endcsname{\placeholder{retaining-fa4-state}}
+\expandafter\def\csname paper@result@retaining-fsla-calls\endcsname{\placeholder{retaining-fsla-calls}}
+\expandafter\def\csname paper@result@retaining-fsla-iqr\endcsname{\placeholder{retaining-fsla-iqr}}
+\expandafter\def\csname paper@result@retaining-fsla-median\endcsname{\placeholder{retaining-fsla-median}}
+\expandafter\def\csname paper@result@retaining-fsla-peak\endcsname{\placeholder{retaining-fsla-peak}}
+\expandafter\def\csname paper@result@retaining-fsla-spread\endcsname{\placeholder{retaining-fsla-spread}}
+\expandafter\def\csname paper@result@retaining-fsla-state\endcsname{\placeholder{retaining-fsla-state}}
+\expandafter\def\csname paper@result@retaining-ratio\endcsname{\placeholder{retaining-ratio}}
+\expandafter\def\csname paper@result@retaining-routing-ratio\endcsname{\placeholder{retaining-routing-ratio}}
+\expandafter\def\csname paper@result@small-dense-calls\endcsname{\placeholder{small-dense-calls}}
+\expandafter\def\csname paper@result@small-dense-iqr\endcsname{\placeholder{small-dense-iqr}}
+\expandafter\def\csname paper@result@small-dense-median\endcsname{\placeholder{small-dense-median}}
+\expandafter\def\csname paper@result@small-dense-peak\endcsname{\placeholder{small-dense-peak}}
+\expandafter\def\csname paper@result@small-dense-ratio\endcsname{\placeholder{small-dense-ratio}}
+\expandafter\def\csname paper@result@small-fla-calls\endcsname{\placeholder{small-fla-calls}}
+\expandafter\def\csname paper@result@small-fla-iqr\endcsname{\placeholder{small-fla-iqr}}
+\expandafter\def\csname paper@result@small-fla-median\endcsname{\placeholder{small-fla-median}}
+\expandafter\def\csname paper@result@small-fla-peak\endcsname{\placeholder{small-fla-peak}}
+\expandafter\def\csname paper@result@small-fla-time\endcsname{\placeholder{small-fla-time}}
+\expandafter\def\csname paper@result@small-fsla-calls\endcsname{\placeholder{small-fsla-calls}}
+\expandafter\def\csname paper@result@small-fsla-iqr\endcsname{\placeholder{small-fsla-iqr}}
+\expandafter\def\csname paper@result@small-fsla-median\endcsname{\placeholder{small-fsla-median}}
+\expandafter\def\csname paper@result@small-fsla-peak\endcsname{\placeholder{small-fsla-peak}}
+\expandafter\def\csname paper@result@small-fsla-time\endcsname{\placeholder{small-fsla-time}}
+\expandafter\def\csname paper@result@small-ratio\endcsname{\placeholder{small-ratio}}
+\expandafter\def\csname paper@result@small-routing-ratio\endcsname{\placeholder{small-routing-ratio}}
+\expandafter\def\csname paper@result@split-1048576-fla\endcsname{\placeholder{split-1048576-fla}}
+\expandafter\def\csname paper@result@split-1048576-fsla\endcsname{\placeholder{split-1048576-fsla}}
+\expandafter\def\csname paper@result@split-1048576-peak\endcsname{\placeholder{split-1048576-peak}}
+\expandafter\def\csname paper@result@split-1048576-ratio\endcsname{\placeholder{split-1048576-ratio}}
+\expandafter\def\csname paper@result@split-65536-fla\endcsname{\placeholder{split-65536-fla}}
+\expandafter\def\csname paper@result@split-65536-fsla\endcsname{\placeholder{split-65536-fsla}}
+\expandafter\def\csname paper@result@split-65536-peak\endcsname{\placeholder{split-65536-peak}}
+\expandafter\def\csname paper@result@split-65536-ratio\endcsname{\placeholder{split-65536-ratio}}
+\expandafter\def\csname paper@result@state-1048576-routing\endcsname{\placeholder{state-1048576-routing}}
+\expandafter\def\csname paper@result@state-4096-routing\endcsname{\placeholder{state-4096-routing}}
+\expandafter\def\csname paper@result@state-65536-routing\endcsname{\placeholder{state-65536-routing}}
+\expandafter\def\csname paper@result@state-seeded-mass\endcsname{0.135\,\%}
+\expandafter\def\csname paper@result@state-seeded-next\endcsname{0.207\,\%}
+\expandafter\def\csname paper@result@step-length-g4-t65536-candidate-mib\endcsname{\placeholder{step-length-g4-t65536-candidate-mib}}
+\expandafter\def\csname paper@result@step-length-g4-t65536-candidate-ms\endcsname{\placeholder{step-length-g4-t65536-candidate-ms}}
+\expandafter\def\csname paper@result@step-length-g4-t65536-reference-mib\endcsname{\placeholder{step-length-g4-t65536-reference-mib}}
+\expandafter\def\csname paper@result@step-length-g4-t65536-reference-ms\endcsname{\placeholder{step-length-g4-t65536-reference-ms}}
+\expandafter\def\csname paper@result@step-length-g4-t65536-speedup\endcsname{\placeholder{step-length-g4-t65536-speedup}}
+\expandafter\def\csname paper@result@summary-left\endcsname{\placeholder{summary-left}}
+\expandafter\def\csname paper@result@summary-right\endcsname{\placeholder{summary-right}}
+\expandafter\def\csname paper@result@summary-speed\endcsname{\placeholder{summary-speed}}
+\expandafter\def\csname paper@pending@capacity-length-alt-16-g1\endcsname{}
+\paper@readtable{capacity-length-alt-16-g1}{tokens accuracy sd same cross crossSD queries\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\16384 nan nan nan nan nan nan\\32768 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-length-alt-4-g1\endcsname{}
+\paper@readtable{capacity-length-alt-4-g1}{tokens accuracy sd same cross crossSD queries\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\16384 nan nan nan nan nan nan\\32768 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-length-alt-8-g1\endcsname{}
+\paper@readtable{capacity-length-alt-8-g1}{tokens accuracy sd same cross crossSD queries\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\16384 nan nan nan nan nan nan\\32768 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-load-alt-16-g1\endcsname{}
+\paper@readtable{capacity-load-alt-16-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-load-alt-4-g1\endcsname{}
+\paper@readtable{capacity-load-alt-4-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-load-alt-8-g1\endcsname{}
+\paper@readtable{capacity-load-alt-8-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-long-load-alt-16-g1\endcsname{}
+\paper@readtable{capacity-long-load-alt-16-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\2048 nan nan nan nan nan nan\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-long-load-alt-4-g1\endcsname{}
+\paper@readtable{capacity-long-load-alt-4-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\2048 nan nan nan nan nan nan\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@capacity-long-load-alt-8-g1\endcsname{}
+\paper@readtable{capacity-long-load-alt-8-g1}{pairs accuracy sd same cross crossSD queries\\32 nan nan nan nan nan nan\\128 nan nan nan nan nan nan\\512 nan nan nan nan nan nan\\1024 nan nan nan nan nan nan\\2048 nan nan nan nan nan nan\\4096 nan nan nan nan nan nan\\8192 nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@decode-layer-dense-fa4\endcsname{}
+\paper@readtable{decode-layer-dense-fa4}{context fsla fa4 ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@decode-layer-routing\endcsname{}
+\paper@readtable{decode-layer-routing}{context fsla dense ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@decode-projected-dense-fa4\endcsname{}
+\paper@readtable{decode-projected-dense-fa4}{context fsla fa4 ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@decode-projected-routing\endcsname{}
+\paper@readtable{decode-projected-routing}{context fsla dense ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@latency-by-prefix\endcsname{}
+\paper@readtable{latency-by-prefix}{prefix fsla fa4 ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@layer-latency-by-prefix\endcsname{}
+\paper@readtable{layer-latency-by-prefix}{prefix fsla fa4 ratio fsla_iqr reference_iqr\\4096 nan nan nan nan nan\\16384 nan nan nan nan nan\\65536 nan nan nan nan nan\\262144 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-by-hidden\endcsname{}
+\paper@readtable{prefill-by-hidden}{hidden fsla fa4 ratio fsla_iqr reference_iqr\\1024 nan nan nan nan nan\\2048 nan nan nan nan nan\\4096 nan nan nan nan nan\\8192 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-by-t\endcsname{}
+\paper@readtable{prefill-by-t}{t fsla fa4 ratio fsla_iqr reference_iqr limit fa4limit\\4096 nan nan nan nan nan nan nan\\8192 nan nan nan nan nan nan nan\\16384 nan nan nan nan nan nan nan\\32768 nan nan nan nan nan nan nan\\65536 nan nan nan nan nan nan nan\\131072 nan nan nan nan nan nan nan\\262144 nan nan nan nan nan nan nan\\524288 nan nan nan nan nan nan nan\\1048576 nan nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-layer-by-hidden\endcsname{}
+\paper@readtable{prefill-layer-by-hidden}{hidden fsla fa4 ratio fsla_iqr reference_iqr\\1024 nan nan nan nan nan\\2048 nan nan nan nan nan\\4096 nan nan nan nan nan\\8192 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-matched-peak-by-t\endcsname{}
+\paper@readtable{prefill-matched-peak-by-t}{t fsla fa4\\4096 nan nan\\8192 nan nan\\16384 nan nan\\32768 nan nan\\65536 nan nan\\131072 nan nan\\262144 nan nan\\524288 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@prefill-op-by-hidden\endcsname{}
+\paper@readtable{prefill-op-by-hidden}{hidden fsla fa4 ratio fsla_iqr reference_iqr\\1024 nan nan nan nan nan\\2048 nan nan nan nan nan\\4096 nan nan nan nan nan\\8192 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-peak-by-t\endcsname{}
+\paper@readtable{prefill-peak-by-t}{t fsla fa4\\4096 nan nan\\8192 nan nan\\16384 nan nan\\32768 nan nan\\65536 nan nan\\131072 nan nan\\262144 nan nan\\524288 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@prefill-retaining-by-t\endcsname{}
+\paper@readtable{prefill-retaining-by-t}{t fsla fa4 ratio fsla_iqr reference_iqr limit fa4limit\\4096 nan nan nan nan nan nan nan\\8192 nan nan nan nan nan nan nan\\16384 nan nan nan nan nan nan nan\\32768 nan nan nan nan nan nan nan\\65536 nan nan nan nan nan nan nan\\131072 nan nan nan nan nan nan nan\\262144 nan nan nan nan nan nan nan\\524288 nan nan nan nan nan nan nan\\1048576 nan nan nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@prefill-retaining-peak-by-t\endcsname{}
+\paper@readtable{prefill-retaining-peak-by-t}{t fsla fa4\\4096 nan nan\\8192 nan nan\\16384 nan nan\\32768 nan nan\\65536 nan nan\\131072 nan nan\\262144 nan nan\\524288 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@reference-fa4-w128\endcsname{}
+\paper@readtable{reference-fa4-w128}{pairs accuracy sd\\4 nan nan\\8 nan nan\\16 nan nan\\32 nan nan\\64 nan nan\\128 nan nan\\256 nan nan\\}
+\expandafter\def\csname paper@pending@reference-fsla-w128\endcsname{}
+\paper@readtable{reference-fsla-w128}{pairs accuracy sd\\4 nan nan\\8 nan nan\\16 nan nan\\32 nan nan\\64 nan nan\\128 nan nan\\256 nan nan\\}
+\expandafter\def\csname paper@pending@retained-by-prefix\endcsname{}
+\paper@readtable{retained-by-prefix}{prefix fsla fa4\\4096 nan nan\\16384 nan nan\\65536 nan nan\\262144 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@routing-by-n\endcsname{}
+\paper@readtable{routing-by-n}{n fsla dense ratio fsla_iqr reference_iqr\\256 nan nan nan nan nan\\4096 nan nan nan nan nan\\65536 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@routing-peak-by-n\endcsname{}
+\paper@readtable{routing-peak-by-n}{n fsla dense\\256 nan nan\\4096 nan nan\\65536 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@state-by-n\endcsname{}
+\paper@readtable{state-by-n}{n fsla fla ratio fsla_iqr reference_iqr\\256 nan nan nan nan nan\\4096 nan nan nan nan nan\\65536 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@state-dense-by-n\endcsname{}
+\paper@readtable{state-dense-by-n}{slots fsla fla ratio fsla_iqr reference_iqr\\256 nan nan nan nan nan\\4096 nan nan nan nan nan\\65536 nan nan nan nan nan\\1048576 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@state-peak-by-n\endcsname{}
+\paper@readtable{state-peak-by-n}{n fsla fla\\256 nan nan\\4096 nan nan\\65536 nan nan\\1048576 nan nan\\}
+\expandafter\def\csname paper@pending@step-length-g1\endcsname{}
+\paper@readtable{step-length-g1}{tokens fsla fa fslaPeak faPeak\\4096 nan nan nan nan\\8192 nan nan nan nan\\16384 nan nan nan nan\\32768 nan nan nan nan\\65536 nan nan nan nan\\131072 nan nan nan nan\\262144 nan nan nan nan\\524288 nan nan nan nan\\1048576 nan nan nan nan\\}
+\expandafter\def\csname paper@pending@step-length-g4\endcsname{}
+\paper@readtable{step-length-g4}{tokens fsla fa fslaPeak faPeak\\4096 nan nan nan nan\\8192 nan nan nan nan\\16384 nan nan nan nan\\32768 nan nan nan nan\\65536 nan nan nan nan\\131072 nan nan nan nan\\262144 nan nan nan nan\\524288 nan nan nan nan\\1048576 nan nan nan nan\\}
+\expandafter\def\csname paper@pending@step-state-alt\endcsname{}
+\paper@readtable{step-state-alt}{slots fsla fla fslaPeak flaPeak\\256 nan nan nan nan\\4096 nan nan nan nan\\65536 nan nan nan nan\\1048576 nan nan nan nan\\}
+\expandafter\def\csname paper@pending@step-state-dense\endcsname{}
+\paper@readtable{step-state-dense}{slots fsla fla fslaPeak flaPeak\\256 nan nan nan nan\\4096 nan nan nan nan\\65536 nan nan nan nan\\1048576 nan nan nan nan\\}
+\expandafter\def\csname paper@pending@terms-layer\endcsname{}
+\paper@readtable{terms-layer}{terms fsla fa4 ratio fsla_iqr reference_iqr\\1 nan nan nan nan nan\\4 nan nan nan nan nan\\16 nan nan nan nan nan\\}
+\expandafter\def\csname paper@pending@terms-op\endcsname{}
+\paper@readtable{terms-op}{terms fsla fa4 ratio fsla_iqr reference_iqr\\1 nan nan nan nan nan\\4 nan nan nan nan nan\\16 nan nan nan nan nan\\}
+\makeatother

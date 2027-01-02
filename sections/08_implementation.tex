@@ -1,0 +1,89 @@
+\section{Implementation Details}\label{app:implementation}
+
+\subsection{Factor Projection and Scheduling}
+
+The prefill kernel uses tensor memory for both projection
+and activation. A warp can move a completed row into registers
+to free space for the next projection. Wider rows stay in
+tensor memory until activation finishes.
+
+Each sparsemax sweep updates the threshold from the logits
+above it. After at most 16 sweeps, the kernel uses the
+final threshold to form the masks and counts set bits to
+estimate density. The planner treats softmax factors as dense.
+It estimates tile visits assuming independent activity across
+coordinates within each level and weighs those visits by
+the cost of gathering values or combining partial sums.
+
+\subsection{Single-token decode}\label{sec:decode}
+
+For one new token, decode lists the coordinates with nonzero
+stored bytes in each factor. Thread blocks enumerate the
+resulting products in parallel. When several products include
+the same slot, the write takes priority, followed by the
+read terms in order.
+
+For example, suppose a write and two read terms select a slot.
+Each coordinate has a mask identifying the products that use
+it. Intersecting the masks across levels identifies the write
+as the owner. The block handling the write updates the slot
+in fp32 and applies the sum of the two read weights before
+rounding the state for storage. Both read terms skip the
+slot even if they encounter it first.
+
+At $d_v=64$, a slot stores 64 three-byte mantissas, two
+one-byte exponents, four bytes of normalizer memory and
+two bytes of padding. A read-only visit omits the low byte of
+each mantissa and loads $2\times64+8=136$ bytes. A slot in
+the write product requires all $3\times64+8=200$ bytes.
+The kernel stores the full slot only for a nonzero write
+weight. These counts describe logical payloads before
+cache effects and memory transaction granularity.
+
+\subsection{Working memory during prefill}\label{sec:working}
+
+The state has fixed size, but storage for projected factors and
+values grows with prompt length. We split the prompt into
+\emph{segments} at chunk boundaries and keep each head's terms
+together. Each step processes one segment for a group of write
+heads. We plan tile shapes for each sequence and head in that
+step (Section~\ref{sec:tile-plan}).
+
+At a segment boundary, the kernel stores the accumulated state in
+the same format used by decode. The next segment loads all three
+mantissa bytes per channel. Continuing a head requires only its
+own state, but projecting a segment's output requires the attention
+vectors from all heads.
+
+During inference, finishing all heads for one segment lets us
+project its output immediately, at the cost of keeping every
+head's state for the next segment. Finishing the prompt for one
+group of heads lets us reuse temporary state across groups.
+In that order, we must retain the
+attention vectors for the whole prompt until the last group finishes.
+
+The default policy minimizes the estimated peak allocation
+across these steps, subject to minimum token and head counts
+for parallelism. It counts the result, attention vectors awaiting
+projection and any temporary state while they are live. A state
+supplied by the caller is already allocated.
+
+\subsection{Storage for Gradients}\label{app:gradient-storage}
+
+Training applies the output projection once to the full sequence
+in either loop order. To differentiate attention we reuse the
+encoded factors and scales from the forward pass. For the softmax
+derivative we approximate each probability by dividing its stored
+byte by the sum of the bytes in that factor. For sparsemax we use
+the support mask saved before rounding. To differentiate the gains,
+we save their values and any original factor maxima that we cannot
+recover from the stored scales.
+
+The scans can run in either order. With one segment they share
+the numerator and denominator gradients.
+With multiple segments, each scan reconstructs these gradients
+from the saved sums and incoming gradient. We keep each segment's
+partial gradients until the second scan reaches it, then
+add the within-chunk contributions and differentiate the
+input projection for that segment. The reverse scan keeps
+its signed state in fp32, including the gradient of the normalizer memory.

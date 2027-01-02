@@ -1,0 +1,249 @@
+\section{Kernel Design for B200}\label{sec:kernels}
+
+\subsection{Chunked Computation}
+
+When processing a prompt (prefill), we can share a single
+state among queries with a common prefix. We divide the prompt into chunks
+of $C=4{,}096$ tokens on B200, following the chunkwise
+formulation of linear attention \citep{yang2024gla}. For
+a chunk starting at $s$, every query can read the state
+$S_{s-1}$. A query at $t$ must also account for the keys
+from $s$ through $t$.
+
+Expanding the recurrence from $s$ through $t$ gives
+\[
+ \phi(q_t)^\top S_t =
+ \underbrace{\phi(q_t)^\top S_{s-1}}_{\text{earlier chunks}}+
+ \underbrace{\sum_{j=s}^t \kappa_{tj}\,\tilde v_j^\top}_{\text{current chunk}} .
+\]
+The last channel of $\tilde v_j$ is one, so this split also gives
+the two contributions to the denominator. Adding the contributions
+before dividing recovers the sequential output for any chunk size
+in exact arithmetic.
+
+For the first contribution, the cross-chunk kernel uses
+the query factors to select groups of slots to read and the
+key factors to update the state for the next chunk. For the
+second, the within-chunk kernel uses the same factors to
+score pairs directly. Neither kernel needs to store a full
+address for each token.
+
+\subsection{Computing Factored Addresses}\label{sec:precision}
+
+Both kernels take the short factors as input. For each token
+a head projects one key and $G$ read terms, giving $(G+1)P$
+logits arranged in $(G+1)D$ rows. With equal widths,
+$P=D N^{1/D}$. Increasing depth can shorten the rows at
+the cost of activating more of them.
+
+In softmax attention the projected queries and keys can have
+either sign, and normalization across keys requires their dot
+products. In FSLA each factor depends only on logits from
+one token. The input projection kernel can therefore activate
+each row as soon as its logits are ready.
+
+Sparsemax sets the threshold $\tau$ so that the weights
+$\max(z_i-\tau,0)$ sum to one. The kernel approximates $\tau$
+in fp32. During prefill, it records a bit mask for each coordinate
+$i$ marking the tokens whose logit $z_i$ exceeds the solver's
+final threshold. This preserves the selected support before rounding.
+
+After activation each factor is nonnegative, so we can use the
+full range of an unsigned byte for its entries. For a factor with
+maximum $m$, we store $m$ in fp32 and encode each entry $a$
+as $d=\operatorname{round}(255a/m)$. The byte $d$ represents
+$md/255$ before applying the gain. A separate softplus output
+gives the gain for each write and each read term. We multiply
+the first factor's scale by that gain.
+
+Entries below $m/510$ round to zero.
+Losing the last shared coordinate at any level removes a key's
+contribution to that read term, even under alternating sparsity.
+
+\subsection{Planning Sparse State Access}\label{sec:tile-plan}
+
+Even when a chunk touches every slot, individual tokens may
+need only a small fraction of them. The GPU processes the
+state in \emph{tiles}. A tile spans one group of consecutive
+coordinates at each level. For a write or read term, a single
+sparsemax factor can rule out the entire tile. If none of the
+coordinate masks in its group marks the token, we skip that
+token for the tile. Softmax factors impose no restriction.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+\foreach \off/\widthval/\heading in {-362/2/{Sparse},32/8/{Denser}}{
+  \begin{scope}[shift={(\off/100,0)},x=.205cm,y=.30cm]
+    \node at (8,4.78) {\heading};
+    \node at (8,-.85) {\widthval\ coordinates per group};
+    \ifnum\widthval=2
+      \def\patterns{1/{1,10},2/{6,13},3/{2,9},4/{5,15}}
+    \else
+      \def\patterns{1/{1,3,4,7,8,11,12,14},2/{0,3,5,6,9,10,13,15},
+                    3/{1,2,4,6,8,11,13,14},4/{0,2,5,7,9,10,12,15}}
+    \fi
+    \foreach \t/\active in \patterns {
+      \begin{scope}[shift={(0,4-\t)}]
+        \foreach \c in \active {
+          \pgfmathtruncatemacro{\startcol}{\widthval*int(\c/\widthval)}
+          \fill[okblue!14] (\startcol,0) rectangle +(\widthval,1);
+        }
+        \foreach \c in {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}
+          \fill[black!24] (\c+.5,.5) circle (.7pt);
+        \foreach \c in \active
+          \fill[okblue] (\c+.5,.5) circle (1.55pt);
+      \end{scope}
+    }
+    \draw[black!30,thin,xstep=16,ystep=1] (0,0) grid (16,4);
+    \draw[black!65,thin,xstep=\widthval,ystep=4] (0,0) grid (16,4);
+  \end{scope}
+}
+\end{tikzpicture}
+\caption{Each row shows one token's factor at a single level.
+Blue dots mark coordinates selected by the mask. Shading shows
+the groups visited. On the left, either group size requires two
+visits per token, but pairs cover only four coordinates instead
+of sixteen. On the right, every pair is active, so grouping by
+eight cuts visits from eight to two.}\label{fig:tiles}
+\end{figure}
+
+Small tiles can skip more zeros, but each additional write
+tile needs the token's value and each additional read tile
+produces a partial sum to combine. Figure~\ref{fig:tiles}
+shows why a coarser grouping can help when support is dense.
+
+For each sequence and write head, the planner estimates
+tile visits from the density of active coordinates at each
+level. It chooses separate shapes and traversal orders for
+writes and reads. All read terms share the read geometry.
+The cross-chunk kernel reads this plan at runtime. It can
+therefore use different tile shapes for different heads in
+the same launch, even when some heads touch every slot.
+
+\subsection{Cross-Chunk Attention}\label{sec:cross-chunk}
+
+After the planner chooses a tile shape, the kernel still has
+to gather the tokens that need each tile. Those tokens can be
+scattered throughout a chunk. For each sparsemax factor the
+planner takes the union of the masks over the tile's group
+of coordinates. A scheduler warp intersects the resulting
+masks across levels to get the tokens for a write or for
+one read term.
+
+The scheduler compacts the matching positions into batches
+and issues instructions to worker warps. Each instruction
+identifies a batch and a range of slots. The workers use the
+planned tile shape to map that range to matrix operands.
+While the scheduler prepares the next batch, the workers
+gather the current batch's factors and form all the slot
+weights in the tile, including zeros.
+
+For writes, the workers multiply the matrix of slot weights
+by the matrix of augmented values on tensor cores. Each
+thread block owns the updates to a region of slots and value
+channels for the duration of the launch. Its fp32 sums of
+weighted values and weights stay in tensor memory across
+chunks, leaving registers free to expand the next batch of
+factors.
+
+The region a block updates need not contain the slots it
+reads. In Figure~\ref{fig:tradeoff}, if each block updates
+one row, reading a column requires a slot from every block.
+We let the blocks in a cluster partition the same region
+differently for reads and updates.
+
+To give each block the slots it needs, the owners send a
+bf16 snapshot of the incoming state directly to the readers'
+shared memory. All read terms reuse this snapshot. For
+each term the workers weight the slots in a tile and sum
+their contributions to the read. Once the block finishes
+its reads, the workers reuse the storage and update their
+fp32 accumulators. With no incoming state the first chunk
+goes straight to the update.
+
+\subsection{Within-Chunk Attention}
+
+Within a chunk we tile the queries and keys as in FlashAttention
+\citep{dao2022flashattention}, so we can apply scores to values
+without storing a $C\times C$ matrix. For each read term we
+compute a tile of query--key dot products at each level and
+multiply corresponding entries across levels. We apply the
+factor scales in fp32, including the read gain in the first
+query factor's scale, and zero the scores of future keys.
+
+All terms use the same augmented values, so we can sum scores
+in registers before multiplying by the values.
+The space for query factors in tensor memory limits how many terms
+we can combine at once. We round each group's sum to bf16 and
+multiply by the bf16 values once, accumulating in fp32.
+
+The within-chunk and cross-chunk kernels share one fp32
+numerator and denominator per token and head, regardless
+of $G$. A final kernel adds $\varepsilon$ to the denominator, divides
+once and writes one bf16 vector.
+
+Each query scores at most $C$ keys directly. With the chunk size,
+grid, head count, value width and $G$ fixed, total prefill work
+grows linearly with prompt length.
+
+Each query--key pair costs $P$ multiply-adds per term for
+the level dot products before padding. At 65,536 slots per
+head, changing the grid from $256^2$ to $16^4$ reduces
+this cost from 512 to 64. The same change can increase
+the work on the recurrent state. With alternating sparsity
+and four active coordinates per sparse factor, the number
+of active slots per write rises from 1,024 to 4,096.
+
+\subsection{Backward Pass}\label{sec:backward}
+
+The forward pass combines contributions from earlier chunks
+and the current chunk before it normalizes the read. We
+therefore differentiate the normalization once and use the
+result for both paths. Given the incoming gradient $g_t$ and
+$m_t=\mathrm{den}_t+\varepsilon$, the gradient with respect
+to the augmented read is
+\[
+ b_t=\big(g_t,-\langle g_t,y_t\rangle\big)/m_t .
+\]
+Here $y_t$ is the quotient before rounding the output and
+$b_t$ differentiates the combined read. The gradient for term
+$g$ before its gain is $r_{t,g}b_t$.
+
+For the query gradient, we need the state as it stood when
+the chunk began. Saving a full copy at every boundary would
+make memory grow with both state size and chunk count.
+We instead replay the writes in a forward scan. For each
+query in a chunk starting at $s$, the earlier prefix contributes
+$S_{s-1}b_t$ to the gradient of its address.
+
+For a write at position $j$, the relevant state summarizes
+gradients from later chunks. A reverse scan starts with an
+empty accumulator $R$. At entry to a chunk, $R$ contains the
+sum of $\phi(q_t)b_t^\top$ over all later chunks. The write
+receives $R\tilde v_j$ for its address and the value channels
+of $R^\top\phi(k_j)$ for its value. Only after those reads does
+the scan add the current chunk's queries to $R$.
+
+Each address gradient has $N$ entries, one per slot. To
+differentiate a factor entry, we sum over slots with that
+coordinate, weighting each slot's gradient by the product of
+the entries at the other levels. Both scans accumulate these
+sums directly from tiles, avoiding an $N$-entry gradient
+buffer per token.
+
+The within-chunk kernel adds the derivatives for the remaining
+causal pairs, including the diagonal. Here the product rule
+uses the other levels' dot products. In both computations
+we avoid dividing by a quantity that can be zero.
+
+For each write or read term, the scans can skip a tile
+when a sparsemax factor has no active entry in it. At that
+level the sparsemax derivative is zero outside the support.
+At every other level the product rule multiplies the
+derivative by a zero from that factor.
+
+An active entry that rounds to zero can still receive a
+gradient. We differentiate attention at the stored factors
+and use a straight-through derivative of one for rounding.
+The sparsemax derivative therefore needs the support mask
+recorded before rounding (Appendix~\ref{app:gradient-storage}).

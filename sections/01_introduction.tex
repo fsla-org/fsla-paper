@@ -1,0 +1,83 @@
+\section{Introduction}\label{sec:introduction}
+
+In additive linear attention, a query reads from a fixed
+number of memory slots \citep{katharopoulos2020}. Each slot
+holds a weighted sum of past values. Once two values enter
+the same sum, a query can amplify or suppress their combined
+contribution, but it cannot change their relative weights
+within that slot. To change their relative weights, it needs
+access to a different mixture.
+
+Adding slots gives a query more mixtures to choose from and
+can improve associative recall \citep{sse2025,xiao2026ramnet}.
+In dense linear attention, however, every token must read
+and update every slot. Restricting each read and write to
+a few slots can reduce this cost, but a query that reads
+none of the slots a key wrote to gives that key zero weight.
+
+A query can be selective without excluding any earlier key.
+In causal softmax attention, for example, all earlier keys
+participate in the normalization, yet one can receive nearly
+all the weight. We want to preserve this dense connectivity
+between tokens while making access to memory slots sparse.
+
+Factored Sparse Linear Attention (FSLA) arranges the slots
+in a grid. We can make both reads and writes sparse by
+restricting them along different dimensions. On the square
+grid in Figure~\ref{fig:tradeoff}, each key writes to one
+full row and each query reads one full column. A token can
+choose its column independently of the row it writes.
+Every column intersects every row in one slot, yet each
+operation touches only $\sqrt{N}$ of the $N$ slots.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.35cm,y=0.35cm,font=\footnotesize]
+\foreach \off/\titletext in {0/{Two writes},8/{One read},16/{Intersections}}{
+  \node at (\off+2,4.65) {\titletext};
+  \draw[step=1,black!28] (\off,0) grid (\off+4,4);
+}
+\foreach \off in {0,16}{
+  \fill[okblue!38] (\off,2) rectangle (\off+4,3);
+  \fill[okgreen!38] (\off,0) rectangle (\off+4,1);
+  \draw[step=1,black!28] (\off,0) grid (\off+4,4);
+}
+\foreach \off in {8,16}{
+  \draw[okvermillion,line width=1.2pt] (\off+1,0) rectangle (\off+2,4);
+}
+\node[left,okblue] at (0,2.5) {$i$};
+\node[left,okgreen!65!black] at (0,0.5) {$j$};
+\draw[-{Stealth},black!60] (5,2) -- (7,2);
+\draw[-{Stealth},black!60] (13,2) -- (15,2);
+\fill[okblue] (17.5,2.5) circle (0.21);
+\fill[okgreen!70!black] (17.5,0.5) circle (0.21);
+\end{tikzpicture}
+\caption{Tokens $i$ and $j$ write different rows. The query
+reads the outlined column and reaches each write at a different
+slot.}\label{fig:tradeoff}
+\end{figure}
+
+We represent each key and query by one short vector of
+weights per dimension, called a \emph{factor}. A slot's weight is the
+product of the corresponding entries. In \emph{alternating
+sparsity}, one factor gives positive weight to every
+coordinate and the other can select any nonempty subset.
+The roles of key and query swap from one dimension to the
+next. As in the square grid, every query gives every earlier
+key positive weight in exact arithmetic.
+
+A single product restricts the relative weights a query
+can assign to slots. Combining several products, or
+\emph{read terms}, under one normalization relaxes this
+restriction.
+
+The product structure also makes it possible to skip work
+on a GPU. If a row has zero weight, all its slots can be
+ruled out by inspecting one entry of the row factor. Our
+B200 kernels use this property to group tokens that need the
+same region of the state and process them together.
+
+We measure how much a larger state costs in inference and
+training. Separately, we test whether models learn to use
+the extra slots for associative recall.
+
+\TODO{Give the layer costs and recall at fixed load.}

@@ -1,0 +1,244 @@
+\section{Additional Benchmark Details}\label{app:benchmarks}
+
+\subsection{Timing boundaries}
+
+Full-layer timing ends before the residual addition.
+Timing attention with the input projection ends before
+the output projection. Both include the layout conversions
+needed for their outputs.
+
+Attention alone takes values and projected operands.
+FSLA uses factors and any prefill masks and densities,
+FLA uses positive features and FA4 uses queries and keys.
+All three boundaries include the state or cache update
+when retaining context.
+
+We vary hidden width from 1,024 to 8,192 with the attention
+dimensions fixed. At each width the layer chooses its plan
+separately for each timing boundary. If the plans differ,
+subtracting two times also measures the change in schedule.
+
+\TODO{Compare the three timing boundaries and their execution plans.}
+
+\subsection{Latency and memory protocol}\label{app:timing}
+
+We time each configuration in two fresh processes on one
+B200 without fixing its clock frequency. For sessions with multiple
+configurations, we randomize their order with a fixed seed
+and reverse it on the second pass. Each process exits
+before the next starts.
+
+For decode and block continuations we match prefix lengths.
+FSLA processes a synthetic prefix in advance and restores the
+resulting state before each sample. FA4 starts from randomly
+drawn bf16 keys and values and overwrites the same cache
+positions on each replay. We time the update in both layers.
+FA4 uses cuBLAS for the prefill input projection and a compiled
+projection at a fixed shape for single-token decode. Its native
+interface selects the number of key splits automatically.
+
+On a dedicated CUDA stream we run ten eager warmup calls
+and capture a complete call in a CUDA graph. For full-layer
+FSLA prefill, capture fixes the segments and groups of write
+heads, while the GPU recomputes the masks and selects tile
+shapes on every replay. After ten warmup
+replays, we measure GPU time between two timestamps inside the
+graph, excluding Python dispatch. Before each timed replay we
+flush the L2 cache and hold the stream until the host has queued
+the replay. We discard a call if its measured clock frequency
+falls below three quarters of the device's default frequency.
+
+Each process samples in rounds of eleven attempts. Starting
+after eight rounds, we stop at the end of a round if timings
+converge or sampling has taken 15 seconds. We require at least
+eight rounds with accepted calls, at least ten accepted calls in total and either half
+a second of measured GPU time or 1,100 accepted calls.
+
+For convergence, the coefficient of variation of accepted
+times must be at most half a percent or stabilize across
+rounds. We check stability using the last eight cumulative
+coefficients from rounds with accepted calls. Their population
+standard deviation must be below five percent of their mean.
+If either process reaches the time limit before convergence,
+we retain the timing only if both meet the minimum coverage
+and mark it with a dagger.
+
+We report the median of the two process medians and the
+interquartile range (IQR) of all accepted calls pooled across
+processes. A latency ratio divides the method's time by the
+baseline's time. Speedup is the reciprocal.
+
+A double dagger marks an uncertain comparison. This applies
+if either timing reaches the sampling limit, the ranges of the
+two methods' process medians overlap or the latency difference
+is no larger than the spread between process medians for
+either method.
+
+In a separate process with the same plan, we take the largest
+PyTorch allocation peak across five eager calls after warmup.
+This includes parameters, inputs, outputs, temporary storage
+and live state. We exclude benchmark-only allocations such as
+the copy used to reset a populated state. Retained bytes count
+only the state or cache needed by the next call.
+
+\TODO{Identify revisions, validation coverage and any variation or schedule changes that affect the comparison.}
+
+\subsection{Reference workloads and controls}\label{app:controls}
+
+For 65,536-token prompts we also pass state between FLA
+calls of 8,192 tokens at 65,536 slots per head and 512 tokens
+at 1,048,576 slots. Both sizes give $2^{31}$ entries per
+query or key tensor with one sequence and four heads.
+
+\TODO{Report whole-call and segmented FLA outcomes separately.}
+
+\subsection{Routing, Grid Shape and Read Terms}\label{sec:gqa}
+
+On the $16^4$ grid we multiply the initial projection weights
+for the factors and gains by $1/4$, $1/2$, 1, 2 or 4, keeping
+the inputs and base weights fixed. This changes both the
+factor logits and the inputs to the softplus gains for reads
+and writes. A multiplier of two matches the main timing
+benchmarks.
+
+For each token and head, we count the nonzero coordinates
+at each level after rounding. Multiplying these counts across
+levels gives the number of active slots. We average over tokens
+and heads separately for writes and for each read term.
+The kernel can visit additional slots because it uses masks
+formed before rounding and processes whole tiles.
+
+\TODO{Report active slots per write and per read term alongside latency.}
+
+We hold the state at 65,536 slots per head and vary its
+shape across $256^2$, $32\times64\times32$ and $16^4$.
+On the three-level grid, writes can be sparse at the
+first and last levels and reads only at the middle level.
+
+\TODO{Relate the measured support to prefill cost on each grid.}
+
+On the $16^4$ grid, additional read terms let a query express
+more patterns of slot weights. To measure the cost, we time
+attention alone and the full layer as we vary the number of
+terms $G$ per write head.
+
+For comparison, FA4 uses four KV heads and $4G$ query heads.
+At $G=1$ both output projections take 256 channels. As $G$ grows,
+FA4 supplies more vectors to the projection, while each FSLA
+head still returns one vector. Matching the number of read terms
+to the number of query heads does not imply equal retrieval quality.
+
+\TODO{Compare the cost of additional read terms and query heads.}
+
+\subsection{Decode and Continuations}\label{app:prefix}
+
+We time one decode step after prefixes of 4,096 to 1,048,576
+tokens, including the update. At $d_v=64$, four FSLA heads
+with a $16^4$ grid retain $4\times65{,}536\times200$ bytes
+(Section~\ref{sec:decode}). Four KV heads with bf16 keys
+and values of width 64 retain $1{,}024(L+1)$ bytes after
+appending to a prefix of length $L$. The two storage costs
+coincide at 51,200 cached tokens.
+
+\TODO{Compare decode latency and retained bytes across prefixes.}
+
+For block continuations we vary the number of new tokens from
+128 to 4,096 at each prefix length. Each measurement includes
+the state or cache update.
+
+\TODO{Compare block continuations at short and long prefixes.}
+
+\subsection{Numerical validation}\label{sec:validation}
+
+We compare the normalized read before the output projection
+with an fp64 reference using relative $\ell_2$ error. To isolate factor encoding, we round
+the reference factors and keep the values fixed. To check
+the kernels after projection, we give them and the reference
+the same stored factors and values. Gradient checks likewise
+use the specified derivative at the stored operands.
+
+\TODO{Report sparsemax encoding, prefill and state errors against the corresponding references.}
+
+We also checked the final normalizer memory against a
+continuous fp64 recurrence after 64 updates of 1,024 tokens.
+Separate B200 runs used one head, 16 slots and 16 value
+channels. With key entries fixed at $9/8$, FSLA reproduced
+the sum exactly. FLA's error of \result{fla-controlled-mass}
+exceeded the one percent threshold.
+
+For projected inputs, FSLA's error was \result{state-seeded-mass}
+against a reference using stored operands. FLA passed its
+check against a reference that also recomputed projections
+and activations in fp64. Each timed workload has its own
+validation.
+
+\subsection{Associative Recall Protocol and Reference Results}\label{app:recall}
+
+Both studies use the Zoology task \citep{arora2023zoology}
+with a width-three causal convolution followed by attention.
+The model has width 128, two heads and 64 value channels per head.
+We tie input embeddings to output weights and compute cross-entropy
+at labeled positions.
+
+FSLA uses one read term per head. We initialize read and
+write projections independently and alternate sparsemax and
+softmax without the multiplier used for timing.
+
+We train the bf16 layers with fp32 master weights, AdamW,
+weight decay $10^{-1}$ and a cosine learning rate schedule.
+We stop when mean validation accuracy exceeds 99 percent.
+We report mean test accuracy across three training seeds,
+using one checkpoint per seed for all test conditions.
+
+\paragraph{Capacity study.}
+
+Based on preliminary validation runs, we chose independent
+initialization, fresh sequences each epoch and an initial
+learning rate of $10^{-3}$ for all three grids. We use a
+16-epoch schedule and train in batches of eight. Each epoch
+contains 2,048 sequences per load from a vocabulary of 65,536
+tokens.
+
+We train on 32, 128, 512 and 1,024 pairs and keep 500
+validation sequences fixed per load at the training length.
+We test each load at 4,096, 8,192, 16,384 and 32,768 tokens.
+At 32,768 tokens we also test 2,048, 4,096 and 8,192 pairs.
+Each test condition has 500 sequences.
+
+At the highest load the key and value pairs span four
+4,096-token chunks. We group queries by whether the matching
+value lies in the same chunk or an earlier one. In FSLA,
+the contribution from a value in an earlier chunk passes
+through the recurrent state.
+
+\TODO{Report training steps, held-out counts and accuracy by value and query chunk.}
+
+\paragraph{Reference study.}
+
+We compare FSLA with FA4 on the shorter Zoology benchmark.
+We reuse the same training sequences of 64, 128 and 256 tokens
+each epoch and test through 1,024 tokens. FSLA uses $16^4$ slots per head.
+FA4 uses bias-free projections and no attention dropout.
+
+For each method we test initial learning rates of $10^{-3}$
+and $\sqrt{10}\times 10^{-3}$ on a 32-epoch schedule. We choose one rate
+per method by mean validation accuracy across conditions
+and seeds.
+
+\TODO{Report training steps, held-out counts and recall across seeds for FSLA and FA4.}
+
+\subsection{Routing in the MQAR Models}\label{app:learned-routing}
+
+To compare learned routing with the timing benchmarks, we
+count active slots per write and per read term using the same
+procedure as in Appendix~\ref{sec:gqa}. For each training seed
+we take the first held-out batch with 1,024 pairs in 8,192
+tokens. The one-term timing benchmark at this length uses the
+same $16^4$ grid as the trained model. Even when the counts
+agree, the slots can occupy different tiles.
+
+We measure latency and peak memory for the trained layer on
+the captured inputs, including both projections. These measurements
+cover one batch per seed. Recall uses all held-out batches.
+
+\TODO{Compare slot counts and report layer latency and peak memory for each seed.}

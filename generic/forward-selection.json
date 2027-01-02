@@ -1,0 +1,1033 @@
+{
+  "bench": null,
+  "candidate": null,
+  "collection": "paper",
+  "results_commit": null,
+  "rows": [
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p1048576-alt-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p1048576.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p1048576-dense-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p1048576.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p1048576-routing",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p16384-alt-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p16384.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p16384-dense-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p16384.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p16384-routing",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p262144-alt-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p262144.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p262144-dense-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p262144.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p262144-routing",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p4096-alt-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p4096.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p4096-dense-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p4096.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p4096-routing",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p65536-alt-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p65536.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p65536-dense-fa4",
+      "left": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.layer_decode_populated_h2048_p65536.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-layer-h2048",
+      "key": "decode-populated-layer-h2048-p65536-routing",
+      "left": "@candidate//:layer_decode_populated_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:layer_decode_populated_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p1048576-alt-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p1048576.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p1048576-dense-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p1048576.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p1048576-routing",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T1048576-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p16384-alt-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p16384.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p16384-dense-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p16384.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p16384-routing",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T16384-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p262144-alt-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p262144.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p262144-dense-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p262144.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p262144-routing",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T262144-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p4096-alt-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p4096.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p4096-dense-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p4096.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p4096-routing",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T4096-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p65536-alt-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p65536.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p65536-dense-fa4",
+      "left": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "//measure:flash.projected_decode_populated_h2048_p65536.qkv-L1-dv64-h16",
+      "section": "B.5"
+    },
+    {
+      "group": "decode-populated-projected-h2048",
+      "key": "decode-populated-projected-h2048-p65536-routing",
+      "left": "@candidate//:projected_decode_populated_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "reason": "pending",
+      "right": "@candidate//:projected_decode_populated_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-dec1-s7430",
+      "section": "B.5"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-gain",
+      "key": "gain-0.25",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g0.25-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-gain",
+      "key": "gain-0.5",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g0.5-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-gain",
+      "key": "gain-1",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-gain",
+      "key": "gain-2",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-gain",
+      "key": "gain-4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g4-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c1024",
+      "key": "prefill-continued-layer-h2048-c1024-p1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T1024-w2048-q4-h4-g2-ctx1048576-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p1048576.qkv-L1024-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c1024",
+      "key": "prefill-continued-layer-h2048-c1024-p16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T1024-w2048-q4-h4-g2-ctx16384-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p16384.qkv-L1024-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c1024",
+      "key": "prefill-continued-layer-h2048-c1024-p262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T1024-w2048-q4-h4-g2-ctx262144-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p262144.qkv-L1024-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c1024",
+      "key": "prefill-continued-layer-h2048-c1024-p4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T1024-w2048-q4-h4-g2-ctx4096-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p4096.qkv-L1024-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c1024",
+      "key": "prefill-continued-layer-h2048-c1024-p65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T1024-w2048-q4-h4-g2-ctx65536-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p65536.qkv-L1024-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c128",
+      "key": "prefill-continued-layer-h2048-c128-p1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T128-w2048-q4-h4-g2-ctx1048576-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p1048576.qkv-L128-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c128",
+      "key": "prefill-continued-layer-h2048-c128-p16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T128-w2048-q4-h4-g2-ctx16384-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p16384.qkv-L128-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c128",
+      "key": "prefill-continued-layer-h2048-c128-p262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T128-w2048-q4-h4-g2-ctx262144-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p262144.qkv-L128-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c128",
+      "key": "prefill-continued-layer-h2048-c128-p4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T128-w2048-q4-h4-g2-ctx4096-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p4096.qkv-L128-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c128",
+      "key": "prefill-continued-layer-h2048-c128-p65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T128-w2048-q4-h4-g2-ctx65536-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p65536.qkv-L128-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c256",
+      "key": "prefill-continued-layer-h2048-c256-p1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T256-w2048-q4-h4-g2-ctx1048576-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p1048576.qkv-L256-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c256",
+      "key": "prefill-continued-layer-h2048-c256-p16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T256-w2048-q4-h4-g2-ctx16384-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p16384.qkv-L256-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c256",
+      "key": "prefill-continued-layer-h2048-c256-p262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T256-w2048-q4-h4-g2-ctx262144-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p262144.qkv-L256-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c256",
+      "key": "prefill-continued-layer-h2048-c256-p4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T256-w2048-q4-h4-g2-ctx4096-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p4096.qkv-L256-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c256",
+      "key": "prefill-continued-layer-h2048-c256-p65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T256-w2048-q4-h4-g2-ctx65536-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p65536.qkv-L256-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c4096",
+      "key": "prefill-continued-layer-h2048-c4096-p1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-ctx1048576-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p1048576.qkv-L4096-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c4096",
+      "key": "prefill-continued-layer-h2048-c4096-p16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-ctx16384-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p16384.qkv-L4096-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c4096",
+      "key": "prefill-continued-layer-h2048-c4096-p262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-ctx262144-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p262144.qkv-L4096-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c4096",
+      "key": "prefill-continued-layer-h2048-c4096-p4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-ctx4096-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p4096.qkv-L4096-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-continued-layer-h2048-c4096",
+      "key": "prefill-continued-layer-h2048-c4096-p65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_continued_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-ctx65536-s7431",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_continued_h2048_p65536.qkv-L4096-dv64-h16",
+      "section": "5.2 + B.5"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t1048576",
+      "key": "prefill-retaining-layer-h2048-t1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L1048576-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t131072",
+      "key": "prefill-retaining-layer-h2048-t131072-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T131072-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L131072-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t16384",
+      "key": "prefill-retaining-layer-h2048-t16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L16384-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t262144",
+      "key": "prefill-retaining-layer-h2048-t262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L262144-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t32768",
+      "key": "prefill-retaining-layer-h2048-t32768-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T32768-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L32768-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t4096",
+      "key": "prefill-retaining-layer-h2048-t4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L4096-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t524288",
+      "key": "prefill-retaining-layer-h2048-t524288-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T524288-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L524288-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t65536",
+      "key": "prefill-retaining-layer-h2048-t65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t65536",
+      "key": "prefill-retaining-layer-h2048-t65536-dense-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t65536",
+      "key": "prefill-retaining-layer-h2048-t65536-routing",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_retaining_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-retaining-layer-h2048-t8192",
+      "key": "prefill-retaining-layer-h2048-t8192-alt-fa4",
+      "left": "@candidate//:layer_prefill_retaining_layer-alt-entmax2-16x16x16x16-T8192-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_retaining_h2048_p0.qkv-L8192-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h1024-t65536",
+      "key": "prefill-stateless-layer-h1024-t65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w1024-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h1024_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t1048576",
+      "key": "prefill-stateless-layer-h2048-t1048576-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T1048576-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L1048576-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t1048576-terms1",
+      "key": "prefill-stateless-layer-h2048-t1048576-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T1048576-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L1048576-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t131072",
+      "key": "prefill-stateless-layer-h2048-t131072-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T131072-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L131072-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t131072-terms1",
+      "key": "prefill-stateless-layer-h2048-t131072-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T131072-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L131072-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t16384",
+      "key": "prefill-stateless-layer-h2048-t16384-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T16384-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L16384-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t16384-terms1",
+      "key": "prefill-stateless-layer-h2048-t16384-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T16384-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L16384-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t262144",
+      "key": "prefill-stateless-layer-h2048-t262144-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T262144-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L262144-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t262144-terms1",
+      "key": "prefill-stateless-layer-h2048-t262144-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T262144-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L262144-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t32768",
+      "key": "prefill-stateless-layer-h2048-t32768-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T32768-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L32768-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t32768-terms1",
+      "key": "prefill-stateless-layer-h2048-t32768-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T32768-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L32768-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t4096",
+      "key": "prefill-stateless-layer-h2048-t4096-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T4096-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L4096-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t4096-terms1",
+      "key": "prefill-stateless-layer-h2048-t4096-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T4096-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L4096-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t524288",
+      "key": "prefill-stateless-layer-h2048-t524288-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T524288-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L524288-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t524288-terms1",
+      "key": "prefill-stateless-layer-h2048-t524288-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T524288-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L524288-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536",
+      "key": "prefill-stateless-layer-h2048-t65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "5.2 + B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-b16",
+      "key": "prefill-stateless-layer-h2048-t65536-b16-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-b16-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16-b16",
+      "section": "batch"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-b4",
+      "key": "prefill-stateless-layer-h2048-t65536-b4-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-b4-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16-b4",
+      "section": "batch"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-d2",
+      "key": "prefill-stateless-layer-h2048-t65536-d2-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-256x256-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-d3",
+      "key": "prefill-stateless-layer-h2048-t65536-d3-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-32x64x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536",
+      "key": "prefill-stateless-layer-h2048-t65536-dense-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "5.2 + B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n1048576-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n1048576-fla-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-32x32x32x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n1048576_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n1048576-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n1048576-fla-dense-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-dense-softmax-32x32x32x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n1048576_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n1048576-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n1048576-fla-routing",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-32x32x32x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-dense-softmax-32x32x32x32-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n1048576-fla-s512",
+      "key": "prefill-stateless-layer-h2048-t65536-n1048576-fla-s512-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-32x32x32x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n1048576_s512.qkv-L65536-dv64-h4",
+      "section": "B.3"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n256-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n256-fla-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n256_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n256-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n256-fla-dense-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n256_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n256-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n256-fla-routing",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n4096-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n4096-fla-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n4096_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n4096-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n4096-fla-dense-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n4096_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n4096-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n4096-fla-routing",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n65536-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n65536-fla-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n65536_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n65536-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n65536-fla-dense-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n65536_s0.qkv-L65536-dv64-h4",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n65536-fla",
+      "key": "prefill-stateless-layer-h2048-t65536-n65536-fla-routing",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-n65536-fla-s8192",
+      "key": "prefill-stateless-layer-h2048-t65536-n65536-fla-s8192-alt-fla",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:linear.layer_prefill_stateless_h2048_n65536_s8192.qkv-L65536-dv64-h4",
+      "section": "B.3"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536",
+      "key": "prefill-stateless-layer-h2048-t65536-routing",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:layer_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "5.2 + B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-terms1",
+      "key": "prefill-stateless-layer-h2048-t65536-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h4",
+      "section": "5.2 + B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-terms16",
+      "key": "prefill-stateless-layer-h2048-t65536-terms16-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q16-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h64",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-terms2",
+      "key": "prefill-stateless-layer-h2048-t65536-terms2-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q2-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h8",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t65536-terms8",
+      "key": "prefill-stateless-layer-h2048-t65536-terms8-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q8-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L65536-dv64-h32",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t8192",
+      "key": "prefill-stateless-layer-h2048-t8192-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T8192-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L8192-dv64-h16",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h2048-t8192-terms1",
+      "key": "prefill-stateless-layer-h2048-t8192-terms1-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T8192-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h2048_p0.qkv-L8192-dv64-h4",
+      "section": "5.2"
+    },
+    {
+      "group": "prefill-stateless-layer-h4096-t65536",
+      "key": "prefill-stateless-layer-h4096-t65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w4096-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h4096_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-layer-h8192-t65536",
+      "key": "prefill-stateless-layer-h8192-t65536-alt-fa4",
+      "left": "@candidate//:layer_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w8192-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.layer_prefill_stateless_h8192_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h1024-t65536",
+      "key": "prefill-stateless-op-h1024-t65536-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w1024-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536",
+      "key": "prefill-stateless-op-h2048-t65536-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536-d2",
+      "key": "prefill-stateless-op-h2048-t65536-d2-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-256x256-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536-d3",
+      "key": "prefill-stateless-op-h2048-t65536-d3-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-32x64x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536",
+      "key": "prefill-stateless-op-h2048-t65536-dense-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536",
+      "key": "prefill-stateless-op-h2048-t65536-routing",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:op_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536-terms1",
+      "key": "prefill-stateless-op-h2048-t65536-terms1-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h4",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-op-h2048-t65536-terms16",
+      "key": "prefill-stateless-op-h2048-t65536-terms16-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q16-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h64",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-op-h4096-t65536",
+      "key": "prefill-stateless-op-h4096-t65536-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w4096-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-op-h8192-t65536",
+      "key": "prefill-stateless-op-h8192-t65536-alt-fa4",
+      "left": "@candidate//:op_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w8192-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.op_prefill_stateless_h0_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h1024-t65536",
+      "key": "prefill-stateless-projected-h1024-t65536-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w1024-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h1024_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h2048-t65536",
+      "key": "prefill-stateless-projected-h2048-t65536-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h2048-t65536-d2",
+      "key": "prefill-stateless-projected-h2048-t65536-d2-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-256x256-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-projected-h2048-t65536-d3",
+      "key": "prefill-stateless-projected-h2048-t65536-d3-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-32x64x32-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4"
+    },
+    {
+      "group": "prefill-stateless-projected-h2048-t65536",
+      "key": "prefill-stateless-projected-h2048-t65536-dense-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h2048_p0.qkv-L65536-dv64-h16",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h2048-t65536",
+      "key": "prefill-stateless-projected-h2048-t65536-routing",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "@candidate//:projected_prefill_stateless_layer-dense-softmax-16x16x16x16-T65536-w2048-q4-h4-g2-s7401",
+      "section": "B.4 + B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h4096-t65536",
+      "key": "prefill-stateless-projected-h4096-t65536-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w4096-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h4096_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    },
+    {
+      "group": "prefill-stateless-projected-h8192-t65536",
+      "key": "prefill-stateless-projected-h8192-t65536-alt-fa4",
+      "left": "@candidate//:projected_prefill_stateless_layer-alt-entmax2-16x16x16x16-T65536-w8192-q4-h4-g2-s7401",
+      "reason": "pending",
+      "right": "//measure:flash.projected_prefill_stateless_h8192_p0.qkv-L65536-dv64-h16",
+      "section": "B.1"
+    }
+  ],
+  "schema": "forward-selection/v2"
+}

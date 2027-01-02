@@ -1,0 +1,24 @@
+\section{Related Work}\label{sec:related}
+
+One way to ensure a query can reach earlier writes is to
+let it read the entire state, even when each key updates only
+a subset of slots \citep{afzal2026raven,chen2026writewhatmatters}.
+Sparse State Expansion allows both operations to be sparse
+by reserving a partition that every token selects
+\citep{sse2025}. In FSLA the shared slots can instead depend
+on the particular query and key, as in Figure~\ref{fig:tradeoff}.
+
+Sparse Delta Memory uses product keys for both
+reads and writes \citep{cabannes2026sdm}. RAM-Net ranks slots
+by a product of probabilities and keeps the top $K$, showing
+that language models can learn to retrieve with factored
+addresses \citep{xiao2026ramnet}.
+
+In concurrent work, Native Sparse DeltaNet selects the top
+$K$ pages and reuses one vector of row weights across them
+\citep{yang2026nsd}. This preserves a product structure that
+lets the authors score token pairs using separate dot products
+over pages and rows. FSLA selects coordinates within each
+factor. Every combination of selected coordinates remains
+active, so we can use the same factors both to identify groups
+of slots to skip and to score token pairs directly.

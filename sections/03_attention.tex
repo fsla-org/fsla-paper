@@ -1,0 +1,201 @@
+\section{Factored Sparse Linear Attention}\label{sec:attention}\label{sec:fsla}
+
+\subsection{Linear Attention}
+
+A key writes a value to memory and a query reads a mixture
+of the stored values. In linear attention a feature map
+$\phi$ gives the slot weights for both operations
+\citep{katharopoulos2020}. The score of a key $k_j$ for a
+query $q_t$ before normalization is the inner product of their
+addresses, $\kappa(q_t,k_j)=\phi(q_t)^\top\phi(k_j)$
+\citep{tsai2019}. We assume nonnegative features and exact
+arithmetic unless stated otherwise.
+
+For causal attention we sum only over $j\le t$. Since all
+queries use the same key features, we can accumulate the
+weighted values and their weights together as keys arrive.
+Appending a one to each value $v_t$ of width $d_v$ gives
+$\tilde v_t=(v_t,1)$. Starting from $S_0=0$, we compute
+\[
+\begin{aligned}
+ S_t &= S_{t-1} + \phi(k_t)\tilde v_t^\top,\\
+ (\mathrm{num}_t,\mathrm{den}_t)&=\phi(q_t)^\top S_t,\\
+ y_t &= \mathrm{num}_t/(\mathrm{den}_t+\varepsilon).
+\end{aligned}
+\]
+Each of the $N$ rows of $S_t$ represents one slot. The first
+$d_v$ columns store weighted sums of values (\emph{attention
+memory}) and the last stores sums of weights (\emph{normalizer
+memory}). The query reads the two memories to obtain the
+numerator and denominator. FSLA adds $\varepsilon=10^{-5}$
+at division so that a read with zero total weight returns zero.
+
+Adding slots has two costs. A direct projection must produce
+$N$ weights for each address, and a dense head must visit
+$N(d_v+1)$ state entries per token. Factoring the addresses
+reduces the projection cost. Sparsity lets us avoid visiting
+some of the slots.
+
+\subsection{Factored Addresses}\label{sec:factored}
+
+On a $B_1\times B_2$ grid, we need only $B_1+B_2$ entries
+to specify the row and column factors of a key. If these
+factors are $a$ and $b$, the key adds
+$a_u b_v\tilde v_t^\top$ to slot $(u,v)$.
+Flattening the outer product $ab^\top$ gives the key feature vector
+$a\otimes b$.
+
+We call each of the $D$ grid dimensions a \emph{level}.
+For a single read term, separate projections of the token's
+hidden vector give $B_l$ key logits and $B_l$ query logits
+at level $l$. Activating each vector gives factors $k_{t,l}$
+and $q_{t,l}$ with nonnegative entries, at least one positive.
+An optional positive gain scales each product. We absorb
+the write gain into $k_{t,1}$ and keep the read gain separate.
+
+The number of slots $N$ grows as the product of the level widths,
+while the number of factor logits $P$ for one write or one
+read term grows as their sum,
+\[
+  \phi(k_t)=\bigotimes_{l=1}^{D} k_{t,l},\quad
+  N=\prod_{l=1}^{D}B_l,\quad P=\sum_{l=1}^{D}B_l .
+\]
+
+We can also compute the score of an individual key without
+forming either $N$-entry address. For a single read term
+before its gain, the sum over slots separates by level,
+\[
+\begin{aligned}
+ \left(\bigotimes_l q_{t,l}\right)^\top\phi(k_j)
+ &=\sum_{n_1,\ldots,n_D}\prod_l q_{t,l}[n_l] k_{j,l}[n_l]\\
+ &=\prod_l\langle q_{t,l},k_{j,l}\rangle .
+\end{aligned}
+\]
+The dot products use $P$ entries on each side, even when
+the state has $N$ slots.
+
+\subsection{Sparse State Access}\label{sec:patterns}
+
+Short factors reduce the cost of projection even if every
+slot has positive weight. To reduce the number of active
+slots, we need zeros. FSLA allows zeros in the key factor,
+the query factor or both at each level.
+
+A dense factor has all entries positive, however concentrated
+its weights. We use softmax for dense factors and sparsemax
+\citep{martins2016sparsemax} where we allow zeros.
+Sparsemax is entmax with $\alpha=2$ \citep{peters2019sparse}.
+The logits determine how many entries remain positive,
+and equal logits make the factor dense.
+
+The support of a factor is the set of coordinates with nonzero entries.
+A slot has positive weight if and only if each of its coordinates lies
+in the corresponding factor's support.
+Multiplying the support sizes counts the active slots,
+\[
+ |\supp\phi(k_t)|=\prod_l|\supp k_{t,l}|.
+\]
+The same count applies to each read term. The GPU processes
+slots in groups, so the work it can skip depends on how
+the active slots fall into those groups (Section~\ref{sec:tile-plan}).
+
+\subsection{Alternating Sparsity}\label{sec:alternation}
+
+For a query to give a key positive weight, their factors
+must share at least one active coordinate at every level.
+If they miss each other at even one level, the corresponding
+dot product vanishes and so does the entire product.
+
+Under alternating sparsity, every query factor is dense at
+odd levels and every key factor is dense at even levels.
+The other factor can select any nonempty subset of coordinates.
+Every coordinate in that subset has positive weight on both
+sides. All the dot products are positive, so in exact arithmetic
+each query gives positive weight to every key up to its
+position, even when reads and writes choose their coordinates
+independently.
+
+In Figure~\ref{fig:tradeoff}, with one read term and unit
+gains, the score is the query's weight on the written row
+times the key's weight on the selected column. For two
+keys written to the same row, the row weight is common
+to both. If the keys favor different columns, switching
+columns can reverse which key receives more weight.
+
+Even when the addresses overlap, the score can be
+arbitrarily small. Rounding can eliminate the overlap
+altogether (Section~\ref{sec:precision}).
+
+\subsection{Multiple Read Terms}\label{sec:reach}
+
+A query that reads several columns with one outer product must
+use the same relative row weights in every column. On a $2\times2$ grid,
+suppose a query should assign equal totals to two rows and equal
+totals to two columns. A single outer product must weight all four
+slots equally. With two products, the query can favor a different
+row in each column while preserving both totals
+(Figure~\ref{fig:diagonal}).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.44cm,y=0.44cm,font=\footnotesize]
+\foreach \x/\cap in {0/{One term},5/{Term 1},9/{Term 2},14/{Sum}}{
+  \node at (\x+1,2.58) {\cap};
+}
+\foreach \x/\y/\val/\shade in {
+  0/1/5/32,1/1/5/32,0/0/5/32,1/0/5/32,
+  5/1/9/80,6/1/0/0,5/0/1/10,6/0/0/0,
+  9/1/0/0,10/1/1/10,9/0/0/0,10/0/9/80,
+  14/1/9/80,15/1/1/10,14/0/1/10,15/0/9/80}{
+  \fill[okblue!\shade] (\x,\y) rectangle +(1,1);
+  \ifnum\val=9
+    \node[white] at (\x+0.5,\y+0.5) {\bfseries \val};
+  \else
+    \node at (\x+0.5,\y+0.5) {\val};
+  \fi
+}
+\foreach \x in {0,5,9,14}{
+  \draw[black!45,step=1] (\x,0) grid (\x+2,2);
+}
+\node at (8,1) {$+$};
+\node at (12.5,1) {$=$};
+\draw[black!25] (3.5,-0.23) -- (3.5,2.85);
+\end{tikzpicture}
+\caption{The first and last grids have identical row and column sums.
+Adding the two middle grids puts nine tenths of the total weight on
+the diagonal.}\label{fig:diagonal}
+\end{figure}
+
+Each middle grid selects one column and gives both rows
+positive weight, as alternating sparsity requires.
+
+A write head combines $G$ read terms, each with its own factors
+and a nonnegative gain $r_{t,g}$. With at least one positive gain, the query feature
+vector is
+\[
+  \psi_{t,g}=\bigotimes_{l=1}^D q_{t,g,l},\quad
+  \phi(q_t)=\sum_{g=1}^G r_{t,g}\psi_{t,g}.
+\]
+Each read term is a nonnegative outer product over the state grid, so
+their sum has nonnegative tensor rank at most $G$.
+
+All terms read the same state. Their contributions to the score of
+key $k_j$ add before normalization,
+\[
+ \kappa_{tj} = \sum_{g=1}^G r_{t,g}\prod_{l=1}^D \langle q_{t,g,l},k_{j,l}\rangle .
+\]
+
+\label{sec:normalization}
+Equivalently, term $g$ reads a numerator and a denominator
+$(\mathrm{num}_{t,g},\mathrm{den}_{t,g})=\psi_{t,g}^\top S_t$.
+The head combines these quantities in a single division,
+\[
+ y_t=\frac{\sum_g r_{t,g}\,\mathrm{num}_{t,g}}
+           {\sum_g r_{t,g}\,\mathrm{den}_{t,g}+\varepsilon}.
+\]
+With equal gains, a term that assigns more total weight to the
+prefix contributes more of its weighted average to $y_t$. The
+head still returns one vector of width $d_v$.
+
+Adding slots gives the head more mixtures to store. Adding read
+terms gives the query more ways to combine them, at the cost of
+more work per read.

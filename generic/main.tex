@@ -1,0 +1,144 @@
+\documentclass{article}
+  \usepackage{arxiv}
+  \usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage[section]{placeins}
+\usepackage{array}      % >{\raggedright} column specs in the manifest table
+\usepackage{booktabs}
+\usepackage{multirow}   % Table: two uses of the feature map
+\usepackage{graphicx}   % \rotatebox in comparison tables
+\usepackage{float}      % [H] to pin tables/figures exactly where defined (no floating)
+\raggedbottom
+\graphicspath{{../figures/}{figures/}}  % data figures (relative to generic/ build cwd)
+\usepackage{xcolor}     % \color in \TODO
+\usepackage{pgfplots}   % self-contained crossover plot (loads tikz)
+\pgfplotsset{compat=1.16}  % conservative: works across texlive versions
+\definecolor{okblue}{HTML}{0072B2}\definecolor{okvermillion}{HTML}{D55E00}\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okpurple}{HTML}{CC79A7}\definecolor{okorange}{HTML}{E69F00}\definecolor{oksky}{HTML}{56B4E9}
+\pgfplotscreateplotcyclelist{paper}{{okblue,mark=*},{okvermillion,mark=square*},{okgreen,mark=triangle*},{okpurple,mark=diamond*},{okorange,mark=pentagon*},{oksky,mark=o}}
+\pgfplotsset{paper plot/.style={width=0.94\linewidth, height=0.6\linewidth, cycle list name=paper, axis lines=left,
+  tick align=outside, tick style={black!60}, every axis plot/.append style={thick, mark size=1.6pt},
+  label style={font=\small}, tick label style={font=\footnotesize}, legend style={draw=none, font=\footnotesize},
+  major grid style={black!12}, clip mode=individual},
+  paper panel/.style={width=0.46\linewidth, height=0.42\linewidth},
+  prefill panel/.style={paper plot,paper panel,height=0.285\linewidth,
+    enlarge y limits={upper,value=0.14},ymajorgrids,
+    legend columns=-1,legend style={at={(0.5,1.04)},anchor=south,font=\footnotesize,draw=none},
+    every axis plot no 0/.append style={mark=o,mark size=3pt}},
+  state latency/.style={ymin=1.5,ymax=700,
+    ytick={2,10,50,250},yticklabels={2,10,50,250}},
+  prompt latency/.style={ymin=0.05,ymax=5200,
+    cycle list={{okblue,mark=*},{okvermillion,mark=square*},{black,only marks,mark=o,semithick}},
+    every axis plot no 2/.append style={mark size=5pt},
+    ytick={0.1,1,10,100,1000},yticklabels={0.1,1,10,100,1000}},
+  prompt peak/.style={ymin=55,ymax=18000,
+    ytick={100,500,2000,10000},yticklabels={100,500,2000,10000}},
+  decode latency/.style={ymin=0,ymax=0.2}}
+\usepackage{pgfplotstable}
+\usetikzlibrary{positioning, arrows.meta, fit, backgrounds, calc, shapes.misc}  % architecture diagram; the failure mark's cross
+\tikzset{paper failure/.style={cross out, draw, thick, minimum size=5pt, inner sep=0pt}}
+
+\usepackage{natbib}
+\usepackage{url}
+\usepackage{hyperref}
+\definecolor{linkblue}{RGB}{0,71,171}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,   % \ref, \eqref, section/table links
+  citecolor=linkblue,   % \citep, \citet
+  urlcolor=linkblue,    % \url
+  pdftitle={Factored Sparse Linear Attention: Efficient Access to Large Recurrent States}
+}
+
+  \usepackage{draftwatermark}
+  \SetWatermarkText{Preprint}
+  \SetWatermarkScale{1}
+  \SetWatermarkColor[gray]{0.92}
+
+\newcommand{\R}{\mathbb{R}}
+\DeclareMathOperator{\supp}{supp}
+\newcommand{\softmax}{\mathrm{softmax}}
+\newcommand{\entmaxop}{\mathrm{entmax}}
+\long\def\TODO#1{{\color{red!75!black}\textbf{[TODO} #1\textbf{]}}}
+\long\def\placeholder#1{{\color{red!75!black}\textbf{[TODO]}}}
+\newcommand{\sweepfigure}[2]{%
+  \ifcsname paper@pending@#1\endcsname
+    {\color{red!75!black}\textbf{[TODO} Add measured series.\textbf{]}}%
+  \else #2\unskip\fi}
+
+\input{numbers}
+
+\title{Factored Sparse Linear Attention: Efficient Access to Large Recurrent States}
+\renewcommand{\shorttitle}{Factored Sparse Linear Attention}
+  \author{Blake Bottum\\Independent Researcher\\
+          \texttt{blakebottum.research@gmail.com}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+
+Enlarging the recurrent state of dense linear attention makes
+every read and write more expensive. Factored Sparse Linear
+Attention (FSLA) lets a token choose independently which
+slots to read and which to update, even when each set covers
+only a small fraction of the state. FSLA represents slot
+weights as products of short vectors, one per dimension of
+a memory grid. Under \emph{alternating sparsity}, reads and
+writes can be sparse along different dimensions. Each query
+then shares a slot with every earlier key and gives it
+positive weight in exact arithmetic. Our B200 kernels use
+the product structure to skip groups of slots in both the
+forward and backward passes.
+
+\TODO{Give the B200 layer costs and the separate finding on held-out associative recall.}
+
+\end{abstract}
+
+\keywords{linear attention \and recurrent memory \and sparse routing \and associative recall}
+
+\input{../sections/01_introduction}
+\input{../sections/02_related}
+\input{../sections/03_attention}
+\input{../sections/04_kernels}
+\input{../sections/05_performance}
+\input{../sections/06_retrieval}
+\input{../sections/07_limitations}
+
+  \section*{Acknowledgments}
+  The author thanks Weigao Sun for early feedback on the idea and for his
+  encouragement in pursuing it. Compute for this work was supported in part by
+  a credit grant from CloudRift (\url{https://cloudrift.ai}).
+
+\section*{Impact Statement}
+Lowering the cost of processing long sequences could make it practical
+to retain more context in an interactive system. A fixed storage
+budget says little about which information a model will retain.
+Applications that rely on accurate recall need to evaluate errors
+at the lengths and retrieval loads they expect to encounter.
+
+\section*{AI Disclosure Statement}
+The author developed the architecture and directed the research.
+Claude, Codex and Gemini assisted with literature review, mathematical
+reasoning, kernel implementation, experiment design, analysis and
+drafting throughout the manuscript. Checks include comparisons with
+reference computations, implementation tests and verification of
+reported numbers against stored experiment records. The author takes
+responsibility for the work and its conclusions.
+
+  \bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{../sections/08_implementation}
+\input{../sections/09_benchmarks}
+
+\end{document}

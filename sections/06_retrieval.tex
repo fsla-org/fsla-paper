@@ -1,0 +1,30 @@
+\section{Memory Capacity and Associative Recall}\label{sec:retrieval}
+
+To test whether models learn to use the extra slots, we
+train them on multi-query associative recall (MQAR)
+\citep{arora2023zoology}. A sequence starts with pairs of
+tokens, each a key followed by its value. If the prefix
+contains $B\;3$, a later query for $B$ should predict $3$.
+We measure accuracy on the designated queries. We compare
+FSLA with FA4 on the short Zoology benchmark
+(Appendix~\ref{app:recall}) and vary the size of the FSLA
+state on longer sequences.
+
+A longer sequence can contain more associations or simply
+more tokens between a pair and its query. To separate these
+effects, we train at 8,192 tokens with 32 to 1,024 pairs
+and vary the test length at each load. At 32,768 tokens
+we also test loads up to 8,192 pairs.
+
+At each length and load we compare three FSLA grids with
+$4^4$, $8^4$ and $16^4$ usable slots per head and one read
+term per head. To limit memorization of individual examples,
+we draw new training sequences each epoch and use the same
+sequences for all three grids.
+
+Wider factors also require more projection weights.
+All three states occupy the same space on B200 because
+the kernel pads each level to 16 coordinates and assigns
+zero weight to the padding.
+
+\TODO{Report held-out recall by grid and load, length effects and variation across seeds.}

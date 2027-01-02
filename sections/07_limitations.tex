@@ -1,0 +1,14 @@
+\section{Limitations and Conclusion}\label{sec:limitations}
+
+\TODO{Summarize when extra slots were affordable and whether they improved recall.}
+
+Both studies use synthetic data. In the timing benchmarks
+we control the distribution of slot weights through the
+initial projections. In MQAR the model learns those weights
+from examples that specify which associations to recall.
+
+A language model must also learn what to retain. Its
+addresses determine both what it can retrieve and how much
+work the GPU can skip. To measure the cost of maintaining quality as context
+grows, we need to train on natural text and evaluate both
+quality and layer cost on the same workloads.

@@ -1,0 +1,95 @@
+\section{Layer Cost on B200}\label{sec:performance}
+
+Starting from 65,536 tokens and 65,536 slots per write
+head, we vary state size and prompt length separately.
+We time the full layer on one B200, including both
+projections and all segments, and measure peak allocation
+in separate runs (Appendix~\ref{app:timing}).
+
+The timing benchmarks use synthetic inputs with batch size
+one and 2,048 bf16 channels. Our main FSLA configuration
+uses alternating sparsity with four write heads, four read
+terms per head and $d_v=64$. Its cost depends on which slots
+the tokens select. We vary the distribution of slot weights
+by scaling the initial projection weights for the factors
+and gains. We use a multiplier of two throughout the main
+comparisons and vary it separately in Appendix~\ref{sec:gqa}.
+
+\subsection{Enlarging the State}
+
+We fix the prompt at 65,536 tokens and increase the grid
+from $16^2$ through $16^3$ and $16^4$ to $32^4$. At each
+size we compare three ways of addressing the same number
+of slots.
+
+We use flash-linear-attention (FLA) \citep{yang2024fla}
+for dense linear attention with four heads and 64 value
+channels per head. Each FLA head projects
+one key and one query with an entry per slot, applies
+$\mathrm{ELU}+1$ and normalizes the read.
+
+Dense FSLA uses factored addresses with softmax on every
+factor. For alternating FSLA we switch to sparsemax on
+the sparse side of each level, keeping the inputs and
+projection weights fixed. The comparison includes both
+the change in activation cost and any work saved by
+skipping slots.
+
+Each layer returns only the output sequence. We report
+single FLA calls separately from calls split by the caller
+(Appendix~\ref{app:controls}).
+
+\TODO{Report layer time and peak allocation by state size, including failures.}
+
+\subsection{Extending the Prompt}
+
+As a prompt grows, a query in causal softmax attention
+scores the entire prefix. An FSLA query scores at most one
+chunk directly. We fix the grid at $16^4$ and compare with
+FlashAttention-4 (FA4) \citep{zadouri2026flashattention4}
+from 4,096 to 1,048,576 tokens. At each length we time
+alternating FSLA and FA4 both with and without retaining
+the state or key-value (KV) cache. At 65,536 tokens we also measure
+dense FSLA.
+
+FA4 uses grouped-query attention \citep{ainslie2023gqa} with
+four KV heads and 16 query heads. Each query
+head returns its own vector, whereas FSLA combines four
+read terms into one vector per write head. The output
+projection thus takes 1,024 channels for FA4 and 256 for
+FSLA. Both use bf16 values. FA4 uses bf16 queries and keys,
+while FSLA encodes its activated factors as unsigned bytes.
+
+\TODO{Report the effect of factor encoding on the normalized read (Appendix~\ref{sec:validation}).}
+
+\TODO{Compare both routing patterns with FA4 at 65,536 tokens.}
+
+To match the projection widths, we repeat the output-only
+sweep with one read term per FSLA head and one query head
+per FA4 KV head. Both output projections then take 256
+channels. This also changes the work inside attention.
+
+\TODO{Show length trends, peak memory, short-prompt losses and the matched-width control.}
+
+Appending a short block exposes a different cost. Single-token
+decode can skip untouched slots, but continuing prefill loads
+and stores the state even for a short block. We vary the
+number of new tokens at fixed prefix length
+(Appendix~\ref{app:prefix}).
+
+\TODO{State where continuation costs change the comparison.}
+
+\subsection{Forward and Backward Together}
+
+We time a training forward pass from an empty state
+together with its backward pass, including the cost of
+saving operands. Given a gradient at every
+output token, each layer computes gradients for the input
+and all trainable parameters, including both projections.
+We exclude the loss and optimizer.
+
+As in prefill, we compare dense and alternating FSLA with
+FLA across state sizes and alternating FSLA with FA4 across
+sequence lengths.
+
+\TODO{Compare combined latency and peak allocation with FLA and FA4, including losses and unavailable cases.}
